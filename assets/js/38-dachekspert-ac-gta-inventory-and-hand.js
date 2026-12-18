@@ -226,10 +226,25 @@ function buildHand(){
   return true;
 }
 
+/* Widoczność dłoni w FPP: pusta ręka jest schowana, pojawia się dopiero gdy trzymasz narzędzie z paska albo uderzasz.
+   Zmień na true, jeśli chcesz mieć rękawicę widoczną także z pustą ręką. */
+var SHOW_HAND_WHEN_EMPTY=false;
+function keepHandVisible(){
+  try{
+    if(typeof fist!=='undefined'&&typeof thirdPerson!=='undefined'){
+      var holding=(typeof selectedQuickTool!=='undefined'&&!!selectedQuickTool)||(typeof punchT!=='undefined'&&punchT>0);
+      var want=!thirdPerson&&(SHOW_HAND_WHEN_EMPTY||holding);
+      if(fist.visible!==want)fist.visible=want;
+    }
+  }catch(e){}
+  requestAnimationFrame(keepHandVisible);
+}
+
 /* ───────────────────────── start ───────────────────────── */
 function start(){
   try{injectCss();watchInventory()}catch(e){console.warn('[DX ekwipunek]',e)}
   try{buildHand()}catch(e){console.warn('[DX dłoń]',e)}
+  keepHandVisible();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
