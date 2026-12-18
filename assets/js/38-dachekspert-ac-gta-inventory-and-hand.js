@@ -251,11 +251,75 @@ function lockHandVisibility(){
   }catch(e){console.warn('[DX dłoń widoczność]',e);return false}
 }
 
+/* Rozgrzewka aut: pierwsze pokazanie modelu (np. Forda Marcina) wymuszało kompilację shaderów i wgranie tekstur
+   do GPU w jednej klatce = ok. 2 s lagu przy podjeździe. Robimy to wcześniej, po jednym aucie na raz, gdy tylko pojawi się w scenie. */
+var DX_TEX_KEYS=['map','normalMap','roughnessMap','metalnessMap','aoMap','emissiveMap','alphaMap','bumpMap','lightMap'];
+function warmRig(rig){
+  var seen=[];
+  rig.traverse(function(o){
+    var ms=o.material;if(!ms)return;
+    (Array.isArray(ms)?ms:[ms]).forEach(function(m){
+      DX_TEX_KEYS.forEach(function(k){var t=m[k];if(t&&t.isTexture&&seen.indexOf(t)<0){seen.push(t);try{R.initTexture(t)}catch(e){}}});
+    });
+  });
+  try{R.compile(scene,cam)}catch(e){}
+}
+function startCarWarmup(){
+  if(typeof scene==='undefined'||typeof R==='undefined'||typeof cam==='undefined')return;
+  setInterval(function(){
+    if(document.hidden)return;
+    try{
+      for(var i=0;i<scene.children.length;i++){
+        var o=scene.children[i];
+        if(o.userData&&o.userData.__rigged&&!o.userData.__dxWarm){o.userData.__dxWarm=1;warmRig(o);return}
+      }
+    }catch(e){}
+  },400);
+}
+
+/* Obicie ścianki przy werandzie GEBELS (ścianka z=-9,9, od x=-11,15 do -8,3, wys. 2,8 m) blachą trapezową jak w Blacharni 1,
+   w 4 połączonych polach: czarny, grafitowy, kasztanowy, ceglasty. Obite są obie strony ścianki (od południa i od strony werandy);
+   z prawej strony (patrząc na ściankę) jest kolor czarny. Żeby odwrócić kolejność, zmień GEB_CLAD_REVERSE na true. */
+var GEB_CLAD_REVERSE=false;
+var GEB_CLAD_COLORS=[[27,28,30],[66,71,77],[98,44,32],[150,66,48]];/* czarny, grafit, kasztan, cegła */
+function ribbedSheetMat(rgb,len,h){
+  var PW=.234,cv=document.createElement('canvas');cv.width=108;cv.height=64;
+  var g=cv.getContext('2d');
+  for(var y=0;y<64;y++){
+    var vg=.93+.14*(1-y/63);/* delikatny pionowy gradient jak w oryginale */
+    for(var x=0;x<108;x++){
+      var u=x/108,m=u<.1?.84:u<.2?1.1:1,k=m*vg;
+      g.fillStyle='rgb('+rgb.map(function(v){return Math.max(0,Math.min(255,Math.round(v*k)))}).join(',')+')';
+      g.fillRect(x,y,1,1);
+    }
+  }
+  var t=new THREE.CanvasTexture(cv);t.wrapS=THREE.RepeatWrapping;t.wrapT=THREE.ClampToEdgeWrapping;
+  t.repeat.set(len/PW,1);
+  return new THREE.MeshBasicMaterial({map:t});
+}
+function buildGebelsCladding(){
+  if(typeof scene==='undefined'||typeof THREE==='undefined'||window.__dxGebCladDone)return;
+  window.__dxGebCladDone=1;
+  var xA=-11.15,xB=-8.3,H=2.8,N=4,seg=(xB-xA)/N,cols=GEB_CLAD_COLORS.slice();
+  if(GEB_CLAD_REVERSE)cols.reverse();
+  /* strona południowa (z=-9,75): patrząc od południa prawa strona = wschód (większe x) → czarny od wschodu */
+  var faces=[{z:-9.75+.011,east:true},{z:-10.05-.011,east:false}];
+  faces.forEach(function(f){
+    for(var i=0;i<N;i++){
+      var m=new THREE.Mesh(new THREE.BoxGeometry(seg,H,.02),ribbedSheetMat(cols[f.east?N-1-i:i],seg,H));
+      m.position.set(xA+seg*i+seg/2,H/2,f.z);
+      scene.add(m);
+    }
+  });
+}
+
 /* ───────────────────────── start ───────────────────────── */
 function start(){
   try{injectCss();watchInventory()}catch(e){console.warn('[DX ekwipunek]',e)}
   try{buildHand()}catch(e){console.warn('[DX dłoń]',e)}
   lockHandVisibility();
+  try{buildGebelsCladding()}catch(e){console.warn('[DX obicie Gebels]',e)}
+  try{startCarWarmup()}catch(e){console.warn('[DX rozgrzewka aut]',e)}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
