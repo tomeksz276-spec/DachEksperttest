@@ -597,8 +597,8 @@ box(2*hw+.2,.07,.22,F,wx,1,z1);box(2*hw+.2,.07,.22,F,wx,2.4,z1);[-hw,hw].forEach
 add(x1-t,x1+t,z0,dz-dg,0,h);add(x1-t,x1+t,dz+dg,z1,0,h);add(x1-t,x1+t,dz-dg,dz+dg,2.5,h,1);
 [-dg,dg].forEach(d=>box(.14,2.5,.14,0x555a60,x1,1.25,dz+d));box(.16,.1,2*dg+.2,0x555a60,x1,2.5,dz);
 /* Drzwi wejściowe do pomieszczenia Gebelsa – zawias przy prawej ościeżnicy, obsługa klawiszem E. */
-{const w=2*dg-.1,piv=new THREE.Group(),wood=0x6b4a2f; piv.position.set(x1,0,dz+dg);scene.add(piv);(window.__DYN=window.__DYN||[]).push(piv);
- const leaf=box(.055,2.3,w,wood,0,1.15,-w/2,piv);box(.07,.05,.12,0xd8d8d8,.06,1.05,-w+.12,piv);
+{const w=2*dg-.07,piv=new THREE.Group(),wood=0x6b4a2f; piv.position.set(x1,0,dz+dg);scene.add(piv);(window.__DYN=window.__DYN||[]).push(piv);
+ const leaf=box(.055,2.48,w,wood,0,1.24,-w/2,piv);/* skrzydło sięga aż do nadproża (2,5 m) – bez przerwy u góry i przy ościeżnicy */box(.07,.05,.12,0xd8d8d8,.06,1.05,-w+.12,piv);
  const doorBL=[x1-.13,x1+.13,dz-dg,dz+dg];doorBL.auto=1;/* postaciom otwiera się samo: nie blokuje wyznaczania trasy */BL.push(doorBL);let opened=false,ang=0;
  (function animateGebelsDoor(){const target=opened?-Math.PI/2:0;ang+=(target-ang)*.16;if(Math.abs(target-ang)<.002)ang=target;piv.rotation.y=ang;requestAnimationFrame(animateGebelsDoor)})();
  window.__gebelsDoorAuto=function(w){if(w===opened)return;opened=w;if(w)doorBL.fill(0);else{doorBL[0]=x1-.13;doorBL[1]=x1+.13;doorBL[2]=dz-dg;doorBL[3]=dz+dg}};
