@@ -226,25 +226,36 @@ function buildHand(){
   return true;
 }
 
-/* Widoczność dłoni w FPP: pusta ręka jest schowana, pojawia się dopiero gdy trzymasz narzędzie z paska albo uderzasz.
+/* Widoczność dłoni w FPP: pusta ręka jest schowana (na starcie, po wyborze pustego slotu / X),
+   rękawica pojawia się dopiero gdy trzymasz narzędzie z paska ALBO uderzasz (F).
    Zmień na true, jeśli chcesz mieć rękawicę widoczną także z pustą ręką. */
 var SHOW_HAND_WHEN_EMPTY=false;
-function keepHandVisible(){
+function handWanted(){
   try{
-    if(typeof fist!=='undefined'&&typeof thirdPerson!=='undefined'){
-      var holding=(typeof selectedQuickTool!=='undefined'&&!!selectedQuickTool)||(typeof punchT!=='undefined'&&punchT>0);
-      var want=!thirdPerson&&(SHOW_HAND_WHEN_EMPTY||holding);
-      if(fist.visible!==want)fist.visible=want;
-    }
-  }catch(e){}
-  requestAnimationFrame(keepHandVisible);
+    if(typeof thirdPerson!=='undefined'&&thirdPerson)return false;
+    if(SHOW_HAND_WHEN_EMPTY)return true;
+    var holding=(typeof selectedQuickTool!=='undefined'&&!!selectedQuickTool);
+    var punching=(typeof punchT!=='undefined'&&punchT>0);
+    return holding||punching;
+  }catch(e){return false}
+}
+/* Gra sama ustawia fist.visible w wielu miejscach (start, wybór slotu, koniec ciosu) – przez to ręka mrugała lub
+   zostawała widoczna. Podmieniamy więc właściwość "visible" na wyliczaną: każda klatka renderu pyta o aktualną regułę. */
+function lockHandVisibility(){
+  if(typeof fist==='undefined')return false;
+  if(fist.__dxVisLock)return true;
+  try{
+    Object.defineProperty(fist,'visible',{get:handWanted,set:function(){},configurable:true});
+    fist.__dxVisLock=true;
+    return true;
+  }catch(e){console.warn('[DX dłoń widoczność]',e);return false}
 }
 
 /* ───────────────────────── start ───────────────────────── */
 function start(){
   try{injectCss();watchInventory()}catch(e){console.warn('[DX ekwipunek]',e)}
   try{buildHand()}catch(e){console.warn('[DX dłoń]',e)}
-  keepHandVisible();
+  lockHandVisibility();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
