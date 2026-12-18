@@ -995,7 +995,10 @@ const lx=14.0,mx=16.2,rx=23.0;
 /* Regał 1: skrócony o 0,5 m od strony rynien i o 0,5 m od strony OSB. */
 rack(lx,-17.4,-3.35,0x23458f,0xe0661f,[.75,1.5,2.25,3.0],3.2,-1,y=>y>2.4?KARTON:[0xc0271f,0xc0271f,0xf1efe8,0xb58a5a]);
 /* Regał 2: dodatkowo skrócony o 0,5 m od strony rur i rynien; od strony OSB bez zmian. */
-rack(mx,-16.4,-3.35,0x2a4f86,0xe0661f,[.75,1.5,2.25,3.0],3.2,-1,y=>y>2.4?KARTON:[...KARTON,0xf1efe8]);
+/* Przejście w połowie Regału 2 (do Regału 1): regał podzielony na dwie części z prześwitem 1,5 m (z -10,625 … -9,125). */
+const R2_GAP0=-10.625,R2_GAP1=-9.125;
+rack(mx,-16.4,R2_GAP0,0x2a4f86,0xe0661f,[.75,1.5,2.25,3.0],3.2,-1,y=>y>2.4?KARTON:[...KARTON,0xf1efe8]);
+rack(mx,R2_GAP1,-3.35,0x2a4f86,0xe0661f,[.75,1.5,2.25,3.0],3.2,-1,y=>y>2.4?KARTON:[...KARTON,0xf1efe8]);
 /* Regał 3: ciągły regał przy prawej ścianie hali. */
 rack(rx,-18.9,.9,0x2a4f86,0xe0661f,[.75,1.5,2.25,3.0],3.2,1,()=>[...KARTON,0xc49a68,0xf1efe8]);
 /* palety i towar przy prawej linii */
@@ -1304,7 +1307,7 @@ label(N.rynna,'#7b8389',.4,15.6,3.05,-17.6+DZ);label('Zaginarka (E)','#1f55b0',.
 for(let i=0;i<14;i++){const m=new THREE.Mesh(new THREE.TorusGeometry(.11,.025,6,10,4.2),M(0x8e9396));m.position.set(22.3,1.45+(i%2)*.05,-11+i*.22+DZ);m.rotation.y=Math.PI/2;scene.add(m)}
 label(N.tile,'#b5432a',.36,10.4,3.0,-12.9);
 Z.push({k:'tile',x:10.8,z:-12.8,r:3,kind:'shelf'},{k:'rynna',x:15.7,z:-17.6+DZ,r:3,kind:'shelf'},{k:'haki',x:22.3,z:-9.6+DZ,r:3,kind:'shelf'},{k:'bend',x:19.2,z:-13.8+DZ,r:2.8,kind:'bend'});
-BL.push([8.3,13.1,-16.6,-13.35],[8.4,10.65,-12.3,-8.7],[8.5,9.9,-8.45,-7.35],[11.4,13.1,-9.6,-8.25],[12.4,13.1,-12.9,-10.1],[11.55,12.0,-12.2,-10.65],[11.6,13.1,-7.6,-6.2],[-15.7,-14.1,-10.9,-9.3],[10.1,11.5,-13.5,-12.1],/* usunięta kolizja starej palety rur/rynien blokująca przejście za końcami regałów */...[[HX0-.2,HX0+.15,HZ0,HZ1],[HX1-.15,HX1+.2,HZ0,HZ1],[HX0,HX1,-19.2,-18.2],[13.4,14.6,-17.9,-2.85],[15.6,16.8,-17.9,-2.85],[22.4,23.6,-18.9,.9],[20.7,21.9,-11.2,-10.6],[17.45,20.95,-14.9,-13.55]].map(b=>[b[0],b[1],b[2]+DZ,b[3]+DZ]));
+BL.push([8.3,13.1,-16.6,-13.35],[8.4,10.65,-12.3,-8.7],[8.5,9.9,-8.45,-7.35],[11.4,13.1,-9.6,-8.25],[12.4,13.1,-12.9,-10.1],[11.55,12.0,-12.2,-10.65],[11.6,13.1,-7.6,-6.2],[-15.7,-14.1,-10.9,-9.3],[10.1,11.5,-13.5,-12.1],/* usunięta kolizja starej palety rur/rynien blokująca przejście za końcami regałów */...[[HX0-.2,HX0+.15,HZ0,HZ1],[HX1-.15,HX1+.2,HZ0,HZ1],[HX0,HX1,-19.2,-18.2],[13.4,14.6,-17.9,-2.85],[15.6,16.8,-17.9,-10.625],[15.6,16.8,-9.125,-2.85],[22.4,23.6,-18.9,.9],[20.7,21.9,-11.2,-10.6],[17.45,20.95,-14.9,-13.55]].map(b=>[b[0],b[1],b[2]+DZ,b[3]+DZ]));
 /* ===== blacharnie: drewno + dach z trapezu ===== */
 function woodMat(rep){const im=window.__OSBIMG||(window.__OSBIMG=(()=>{const i=new Image();i.src=window.__IMG.osb;return i})());const t=new THREE.Texture(im),up=()=>{t.needsUpdate=true};if(im.complete&&im.naturalWidth)up();else im.addEventListener('load',up);t.wrapS=t.wrapT=THREE.MirroredRepeatWrapping;t.repeat.set(rep,2.4);t.anisotropy=8;return new THREE.MeshLambertMaterial({map:t,emissive:0x2a1c10,side:2})}
 [[13.4,19.9,10.6,19.4,18.5,1,16.5],[11.6,20.3,24.5,33.5,28]].forEach(([x0,x1,z0,z1,dc,R,gx])=>{const W=x1-x0,L=z1-z0,cx=(x0+x1)/2,cz=(z0+z1)/2,hi=3.9,lo=3.34;
