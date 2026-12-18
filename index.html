@@ -1,0 +1,447 @@
+<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><title>Symulator Hurtowni Dekarskiej</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/css/main.css">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</head><body>
+<div id="h1" class="p"></div><div id="h2" class="p"></div>
+<button id="sitBtn" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(200px + env(safe-area-inset-bottom,0px));z-index:20;padding:9px 16px;border:2px solid #fff;border-radius:10px;background:#2c8a3d;color:#fff;font-weight:800;font-size:15px">🪑 Usiądź (R)</button><button id="helpb">☰ Menu główne</button><button id="fullscreenBtn" type="button" aria-label="Włącz pełny ekran" title="Włącz pełny ekran">⛶ Pełny ekran</button><button id="driverBtn">👤 Operator</button><button id="viewBtn" type="button" aria-label="Widok postaci" title="Widok postaci (V)" style="position:fixed;left:16px;top:50%;transform:translateY(-50%);width:56px;height:56px;padding:0;border:2px solid #fff;border-radius:50%;background:linear-gradient(145deg,#477d4c,#244b2b);color:#fff;font-size:25px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 12px #000b;z-index:55">🎥</button><button id="exitForkBtn" style="display:none;position:fixed;right:8px;bottom:calc(250px + env(safe-area-inset-bottom,0px));z-index:45;padding:10px 13px;border:2px solid #fff;border-radius:10px;background:#b83222;color:#fff;font-weight:900;font-size:14px;box-shadow:0 3px 10px #0009">🚜 Zsiądź z wózka</button><div id="viewMenu" style="display:none;position:fixed;right:8px;top:calc(126px + env(safe-area-inset-top,0px));z-index:60;width:min(270px,78vw);max-height:68dvh;overflow:auto;padding:9px;background:rgba(15,25,34,.97);border:1px solid #9db5c7;border-radius:12px;box-shadow:0 8px 28px #0009;color:#fff;font:13px Arial,sans-serif;overscroll-behavior:contain"><b id="viewMenuTitle">Widoki postaci</b><div id="viewOptions" style="display:grid;grid-template-columns:1fr;gap:6px;margin-top:8px"></div></div>
+<button id="stockBtn" style="position:fixed;right:6px;top:calc(132px + env(safe-area-inset-top,0px));padding:7px 10px;border:1px solid #fff;border-radius:8px;background:#4a3a5a;color:#fff;font-weight:700">📦 Ukryj stan (T)</button>
+<canvas id="mini" width="300" height="300"></canvas><button id="inventoryIcon" aria-label="Otwórz ekwipunek" title="Ekwipunek (H)" onclick="toggleInventory()">🎒</button><button id="shopBtn" aria-label="Sklep">🛒</button><div id="shop" class="ov"></div><div id="clk" class="p"></div><div id="cnt" class="p"></div><div id="stats" class="p"></div><div id="gasHud" class="p"></div><div id="dayEnd" class="ov"></div><div id="bigmap" class="ov"><canvas id="bm"></canvas><div class="cap">M lub Esc – zamknij · kliknij mapę, aby zamknąć</div></div>
+<div id="hint" class="p"></div><div id="msg" class="p"></div><div id="mb"></div>
+<div id="mainMenu" class="ov nm" style="display:block">
+<nav class="nm-rail"><button onclick="closeMainMenu()">▶<small>Gra</small></button><button onclick="openSetMenu()">⚙<small>Ustawienia</small></button><button onclick="showInfoMenu()">ℹ<small>Pomoc</small></button><button onclick="saveGameMenu()">▣<small>Zapisz</small></button><button onclick="exitGameMenu()">✕<small>Wyjście</small></button></nav>
+<section class="nm-panel nm-left nm-main"><img class="nm-logo" src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/img/img_927c425c.png" alt="DachEkspert"><h1>Symulator hurtowni dekarskiej</h1><p class="nm-slogan">Pracuj • Rozwijaj się • Buduj</p><p>Witaj w hurtowni dekarskiej. Zarządzaj zamówieniami, kompletuj materiały, obsługuj wózki widłowe i realizuj dostawy.</p>
+<button class="nm-red" onclick="beginNewGameFlow()">▶ Nowa gra</button><button onclick="loadGameMenu()">⟳ Kontynuuj</button><button onclick="openSetMenu()">⚙ Ustawienia</button><button onclick="showInfoMenu()">☷ Instrukcja</button>
+<button id="saveBtn" style="display:none" onclick="saveGameMenu()">▣ Zapisz grę</button><button id="backBtn" style="display:none" onclick="closeMainMenu()">↩ Wróć do gry</button><button id="exitGameBtn" onclick="exitGameMenu()">✕ Wyjście z gry</button>
+<p id="menuStatus">Wybierz „Nowa gra”, aby rozpocząć.</p><p class="nm-foot">Autor: Tomek • Wersja gry: Beta 1.04</p></section>
+<aside class="nm-panel nm-right"><h3>Ostatnia sesja / szybki start</h3><p id="nmSave"></p><h4>Wskazówka dnia</h4><p>Załadunek ciężkich palet blachodachówki wykonuj wyłącznie wózkiem widłowym z uprawnieniami UDT.</p><button onclick="beginNewGameFlow()">Wybierz pracownika →</button></aside></div>
+<div id="driverMenu" class="ov nm"><nav class="nm-rail"><button onclick="closeMainMenu()">▶<small>Gra</small></button><button onclick="openSetMenu()">⚙<small>Ustawienia</small></button><button onclick="showInfoMenu()">ℹ<small>Pomoc</small></button><button onclick="saveGameMenu()">▣<small>Zapisz</small></button><button onclick="exitGameMenu()">✕<small>Wyjście</small></button></nav><header class="nm-top"><img src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/img/img_927c425c.png" alt="DachEkspert"><b>SYMULATOR HURTOWNI DEKARSKIEJ<small>Pracuj • Rozwijaj się • Buduj</small></b><span class="on">01 / Wybór postaci<small>Aktywne</small></span><span class="">02 / Personalizacja<small>Oczekuje</small></span><span class="">03 / Rozpoczęcie pracy<small>Zablokowane</small></span></header>
+<section class="nm-panel nm-left"><h2>Wybór pracownika</h2><p>Wybierz pracownika i sprawdź jego predyspozycje.</p><div id="driverChoices"></div></section>
+<aside class="nm-panel nm-right"><div class="nm-info"></div><button id="driverNextBtn" class="nm-red" onclick="openCustomizeMenu()">Dalej →</button><button onclick="$('driverMenu').style.display='none';$('mainMenu').style.display='block'">← Wróć do menu</button></aside></div>
+<div id="customMenu" class="ov nm" style="display:none"><nav class="nm-rail"><button onclick="closeMainMenu()">▶<small>Gra</small></button><button onclick="openSetMenu()">⚙<small>Ustawienia</small></button><button onclick="showInfoMenu()">ℹ<small>Pomoc</small></button><button onclick="saveGameMenu()">▣<small>Zapisz</small></button><button onclick="exitGameMenu()">✕<small>Wyjście</small></button></nav><header class="nm-top"><img src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/img/img_927c425c.png" alt="DachEkspert"><b>SYMULATOR HURTOWNI DEKARSKIEJ<small>Pracuj • Rozwijaj się • Buduj</small></b><span class="">01 / Wybór postaci<small>✓ Gotowe</small></span><span class="on">02 / Personalizacja<small>Aktywne</small></span><span class="">03 / Rozpoczęcie pracy<small>Zablokowane</small></span></header>
+<section class="nm-panel nm-left"><h2>Personalizacja postaci</h2><p id="customName">Dopasuj wygląd i strój roboczy.</p>
+<div id="randomCharacterTools"><button id="genderMale" onclick="setRandomGender('male')">♂ Facet</button><button id="genderFemale" onclick="setRandomGender('female')">♀ Kobieta</button><button onclick="generateRandomCharacter()">🎲 Losuj wygląd</button></div>
+<div class="customGrid">
+<div class="customGroup"><b>Kolor ubrania</b><div class="swatches" data-part="shirt"><button class="swatch" style="background:#17191d" onclick="customizeColor('shirt',0x17191d)"></button><button class="swatch" style="background:#263c59" onclick="customizeColor('shirt',0x263c59)"></button><button class="swatch" style="background:#a51d22" onclick="customizeColor('shirt',0xa51d22)"></button><button class="swatch" style="background:#777d38" onclick="customizeColor('shirt',0x777d38)"></button><button class="swatch" style="background:#d0a52e" onclick="customizeColor('shirt',0xd0a52e)"></button></div></div>
+<div class="customGroup"><b>Kolor spodni</b><div class="swatches" data-part="pants"><button class="swatch" style="background:#17191d" onclick="customizeColor('pants',0x17191d)"></button><button class="swatch" style="background:#303943" onclick="customizeColor('pants',0x303943)"></button><button class="swatch" style="background:#4b3329" onclick="customizeColor('pants',0x4b3329)"></button><button class="swatch" style="background:#263c59" onclick="customizeColor('pants',0x263c59)"></button></div></div>
+<div class="customGroup"><b>Kolor włosów</b><div class="swatches"><button class="swatch" style="background:#17120e" onclick="customizeColor('hair',0x17120e)"></button><button class="swatch" style="background:#5b3925" onclick="customizeColor('hair',0x5b3925)"></button><button class="swatch" style="background:#aaa29a" onclick="customizeColor('hair',0xaaa29a)"></button></div></div>
+<div class="customGroup"><b>Odcień skóry</b><div class="swatches"><button class="swatch" style="background:#f0c6a0" onclick="customizeColor('skin',0xf0c6a0)"></button><button class="swatch" style="background:#d9a783" onclick="customizeColor('skin',0xd9a783)"></button><button class="swatch" style="background:#b97855" onclick="customizeColor('skin',0xb97855)"></button></div></div>
+</div></section>
+<aside class="nm-panel nm-right"><div class="nm-info"></div><button class="nm-red" onclick="finishNewGame()">Zatwierdź i rozpocznij pracę →</button><button onclick="backToCharacterSelect()">← Wróć do wyboru</button></aside></div>
+<div id="bend" class="ov"></div><div id="help" class="ov"></div><div id="over" class="ov"></div>
+<div id="setMenu" class="ov" style="display:none"><div class="deSettingsHead"><span class="deSettingsIcon">⚙</span><h2>USTAWIENIA GRY</h2></div>
+<div class="deSettingsTabs" role="tablist" aria-label="Kategorie ustawień">
+<button type="button" class="deSettingsTab active" data-settings-tab="Gra">Gra</button>
+<button type="button" class="deSettingsTab" data-settings-tab="Grafika">Grafika</button>
+<button type="button" class="deSettingsTab" data-settings-tab="Dźwięk">Dźwięk</button>
+<button type="button" class="deSettingsTab" data-settings-tab="Sterowanie">Sterowanie</button>
+</div>
+<div class="deSoundInfo" data-settings-page="Dźwięk" hidden>
+<div class="deAudioTitle">🔊 Dźwięk i głośność</div>
+<label class="deAudioRow"><span>Głośność główna <b id="audioMasterVal">80%</b></span><input id="audioMaster" type="range" min="0" max="100" value="80" step="5"></label>
+<label class="deAudioRow"><span>Efekty gry <b id="audioFxVal">80%</b></span><input id="audioFx" type="range" min="0" max="100" value="80" step="5"></label>
+<label class="deAudioRow"><span>Muzyka / radio <b id="audioMusicVal">60%</b></span><input id="audioMusic" type="range" min="0" max="100" value="60" step="5"></label>
+<label class="deAudioRow"><span>Komunikaty głosowe <b id="audioVoiceVal">80%</b></span><input id="audioVoice" type="range" min="0" max="100" value="80" step="5"></label>
+<label class="deAudioMute"><input id="audioMute" type="checkbox"> Wycisz wszystkie dźwięki</label>
+<div class="deAudioActions"><button type="button" id="audioTest">▶ Odtwórz dźwięk testowy</button><button type="button" id="audioDefaults">↺ Przywróć domyślne</button></div>
+<p class="deAudioHint">Ustawienia zapisują się automatycznie.</p></div><h2 style="margin:0 0 10px">⚙️ Ustawienia</h2>
+<div class="setGroup"><b>Urządzenie / sposób gry</b><select id="setPlatform" onchange="setPlatform(this.value)" class="setSelect"><option value="auto">Automatycznie</option><option value="phone-v">Telefon w pionie</option><option value="phone-h">Telefon w poziomie</option><option value="pc">Komputer – klawiatura i mysz</option></select><small id="platformHelp">Układ zostanie dopasowany do wybranego urządzenia.</small></div>
+<div class="setGroup"><b>Sterowanie telefonu</b><label style="display:flex;gap:10px;align-items:center;margin:10px 0;font-size:15px"><input type="checkbox" id="setPhoneControls" checked onchange="setPhoneControls(this.checked)"> Włącz sterowanie dotykowe telefonu</label><small>Pokazuje okrągły joystick po lewej do poruszania postacią oraz przyciski akcji. Kamerą obracasz, przesuwając palcem po prawej stronie ekranu.</small><label style="display:flex;gap:10px;align-items:center;margin:10px 0;font-size:15px"><input type="checkbox" id="setPhoneIcons" checked onchange="setPhoneIcons(this.checked)"> Pokaż ikony przycisków (pięść, skok, użyj, odłóż)</label><small>Włączone ikony ułatwiają szybkie rozpoznanie przycisków dotykowych.</small></div>
+<div class="setGroup" id="keybindSettings"><b>⌨️ Sterowanie klawiaturą – własne skróty</b><div id="keybindRows" style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px"></div><div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="keybindDefaults" style="padding:8px 12px;border-radius:8px">↺ Przywróć domyślne</button><small id="keybindStatus" style="align-self:center;opacity:.8">Kliknij klawisz obok akcji, a następnie naciśnij nowy klawisz.</small></div></div>
+<div class="setGroup"><b>Grafika</b>
+<label style="display:flex;gap:10px;align-items:center;margin:10px 0;font-size:15px"><input type="checkbox" id="setShadow" onchange="setShadow(this.checked)"> Cienie</label>
+<div style="margin:12px 0"><b>Jakość grafiki:</b><br><select id="setQuality" onchange="setQuality(this.value)" style="width:100%;margin-top:6px;padding:8px;border-radius:8px"><option value="0">Niska – najszybsza (bez antyaliasingu)</option><option value="1">Średnia</option><option value="2">Wysoka – najładniejsza</option></select></div>
+<div style="margin:12px 0"><b>Zasięg renderowania:</b><br><select id="setView" onchange="setView(this.value)" class="setSelect"><option value="0">Pełny (300 m)</option><option value="1">Ograniczony (140 m) – szybszy</option></select></div>
+<div style="margin:12px 0"><b>Tryb ekranu:</b><br><select id="setWindowMode" onchange="setWindowMode(this.value)" class="setSelect"><option value="windowed">W oknie</option><option value="fullscreen">Pełny ekran</option></select><small id="windowModeHelp">Pełny ekran może wymagać zgody przeglądarki.</small></div>
+<div style="margin:12px 0"><b>Rozdzielczość renderowania:</b><br><select id="setResolution" onchange="setResolution(this.value)" class="setSelect"><option value="native">Automatyczna (ekran urządzenia)</option><option value="1280">1280 px – wydajność</option><option value="1600">1600 px – zrównoważona</option><option value="1920">1920 px – wysoka</option><option value="2560">2560 px – bardzo wysoka</option></select><small>Ustawia wewnętrzną rozdzielczość obrazu gry. Nie zmienia rozdzielczości monitora.</small></div>
+<div style="margin:12px 0"><b>Interfejs graficzny:</b><br><select id="setGraphicsAPI" class="setSelect" disabled><option>WebGL (Three.js)</option></select><small>DirectX nie jest dostępny w tej wersji gry uruchamianej w przeglądarce. Gra korzysta z WebGL; sterownik karty graficznej dobiera obsługę automatycznie.</small></div>
+<div style="margin:12px 0"><b>Jakość cieni:</b><select id="setShadowQuality" onchange="setShadowQuality(this.value)" class="setSelect"><option value="0">Niska – 512 px</option><option value="1">Średnia – 1024 px</option><option value="2">Wysoka – 2048 px</option></select></div>
+<label style="display:flex;gap:10px;align-items:center;margin:10px 0;font-size:15px"><input type="checkbox" id="setFog" onchange="setFog(this.checked)"> Mgła / głębia sceny</label>
+<label style="display:flex;gap:10px;align-items:center;margin:10px 0;font-size:15px"><input type="checkbox" id="setReflex" checked onchange="setReflex(this.checked)"> Odbicia na pojazdach</label>
+<div style="margin:12px 0"><b>Jasność obrazu:</b> <span id="exposureLabel">100%</span><input id="setExposure" type="range" min="70" max="130" value="100" step="5" oninput="setExposure(this.value)" style="width:100%"></div>
+<div style="margin:12px 0"><b>Oświetlenie otoczenia:</b><select id="setLighting" onchange="setLighting(this.value)" class="setSelect"><option value="0">Naturalne</option><option value="1">Jaśniejsze</option><option value="2">Mocne</option></select></div>
+</div><p style="font-size:12px;opacity:.8;margin:10px 0">Ustawienia zapisują się automatycznie. Możesz je zmienić w dowolnej chwili.</p>
+<div class="deSettingsFooter"><button type="button" class="deSettingsCancel" onclick="closeSetMenu()">✕ &nbsp; Wróć</button><button type="button" class="deSettingsSave" onclick="closeSetMenu()">✓ &nbsp; Zapisz</button></div></div>
+<div id="ctl"><div id="joy"><div id="knob"></div></div>
+<button class="bt" id="bE" style="right:16px;bottom:calc(60px + env(safe-area-inset-bottom,0px))">✋<span class="btLabel"> Użyj</span></button>
+<button class="bt" id="bQ" style="right:100px;bottom:calc(20px + env(safe-area-inset-bottom,0px));background:rgba(120,200,255,.75)">📦<span class="btLabel"> Odłóż</span></button><button class="bt" id="bP" style="right:16px;bottom:calc(144px + env(safe-area-inset-bottom,0px));background:rgba(255,110,80,.82)">👊<span class="btLabel"> Pięść</span></button><button class="bt" id="bJ" style="right:100px;bottom:calc(104px + env(safe-area-inset-bottom,0px));background:rgba(255,160,200,.8)">⬆️<span class="btLabel"> Skok</span></button></button></div>
+<script>(function(){var B='https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/img/';var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');Object.defineProperty(HTMLImageElement.prototype,'src',{get:d.get,set:function(v){try{if(typeof v==='string'&&v.indexOf(B)===0&&!this.crossOrigin)this.crossOrigin='anonymous'}catch(e){}d.set.call(this,v)},configurable:true,enumerable:true})})();</script><script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/lib/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/lib/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/lib/RGBELoader.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/01-dachekspert-reflex-v1.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/02-github-model-loader.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/00-image-data.js"></script>
+
+
+
+
+
+
+
+
+<script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/00-data-blocks.js"></script>
+<script src="assets/js/03-main-game.js?v=20261218"></script>
+
+<script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/04-script-16.js"></script>
+
+
+
+<!-- Panel pomocnika -->
+<div id="helperPanel" class="ov" style="display:none;z-index:45;width:min(360px,92vw);text-align:left">
+<h2 style="margin:0 0 8px">🤝 Wezwij pomocnika</h2><p style="margin:0 0 10px">Wybierz pracownika. Podejdzie do Ciebie i będzie Ci towarzyszył podczas pracy.</p>
+<div id="helperChoices" style="display:grid;gap:7px"></div>
+<p id="helperStatus" style="font-size:12px;opacity:.85"></p>
+<button class="sel" style="width:100%" onclick="dismissHelper()">Odeślij pomocnika</button>
+<button class="sel" style="width:100%" onclick="closeHelperPanel()">Zamknij</button></div>
+<button id="helpCallBtn" type="button" aria-label="Pomóż" title="Wezwij pomocnika" onclick="if(window.openHelperPanel)window.openHelperPanel();else alert('Panel pomocnika nie został załadowany. Odśwież grę.')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8a9.2 9.2 0 1 0 0 18.4 9.2 9.2 0 0 0 0-18.4Z"/><path d="M8.2 4.1 10 8l-2 2-3.9-1.8M15.8 4.1 14 8l2 2 3.9-1.8M8.2 19.9 10 16l-2-2-3.9 1.8M15.8 19.9 14 16l2-2 3.9 1.8"/><circle cx="12" cy="12" r="2.3"/></svg></button>
+<script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/05-script-17.js"></script>
+
+
+<!-- Zaczepki Szymona i odpowiedzi magazyniera Tomka -->
+
+<button id="replyBtn" onclick="openTomekReplies()">💬 Odpowiedz Szymonowi</button>
+<div id="replyPanel"><h2 style="margin:0 0 8px">💬 Co odpowiadasz Szymonowi?</h2><p id="szymonTaunt" style="background:#26384d;padding:10px;border-radius:8px"></p><div id="replyChoices"></div><button onclick="closeTomekReplies()">Zamknij</button></div>
+<script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/06-script-18.js"></script>
+
+
+
+
+
+
+<div id="inventoryPanel" class="ov">
+ <div class="invHeader">
+ <span class="invBrand">DACHEKSPERT · MENU GRY</span>
+ <button class="invTab" type="button" onclick="showInventoryView('tasks')">📜 MISJE SPECJALNE</button>
+ <button class="invTab" type="button" onclick="showInventoryView('character')">👤 POSTAĆ</button>
+ <button class="invTab" type="button" onclick="showInventoryView('map')">🗺️ MAPA</button>
+ <button class="invTab" type="button" onclick="showInventoryView('stock')">📦 STAN MAGAZYNU</button>
+ <button class="invTab active" type="button" onclick="showInventoryView('inventory')">🎒 EKWIPUNEK</button>
+ <button class="invClose" type="button" onclick="toggleInventory()">✕ Zamknij</button>
+</div>
+ <div class="invMain">
+  <section class="invLeft"><div class="invCats"><button class="invCat active" data-filter="all">Wszystko</button><button class="invCat" data-filter="Zwykły">Zwykłe</button><button class="invCat" data-filter="Specjalny">Specjalne</button><button class="invCat" data-filter="Ubrania">Ubrania</button></div><div id="invItems" class="invGrid"></div><div id="invDetail" class="invDetail"><b>Wybierz przedmiot</b>Kliknij ikonę w plecaku, aby zobaczyć jego opis i dostępne akcje.</div><div id="inventoryStockArea"><b class="stockTitle">📦 STAN MAGAZYNU</b><div id="inventoryStockSlot"></div></div></section>
+  <section class="invCenter"><div class="invAvatar" id="invAvatar">👷</div><div class="invName" id="invName">Postać</div><small>Wyposażenie i przedmioty przypisane do aktualnie granej postaci</small></section>
+  <section class="invRight"><div class="invEquipTitle">ZAŁOŻONE WYPOSAŻENIE</div><div id="invEquipped" class="invEquipGrid"></div><div class="invEquipTitle">UBRANIA I WYGLĄD</div><div id="invClothes" class="invEquipGrid" style="overflow:auto"></div></section>
+ </div>
+ <div id="inventoryWorkspace" aria-live="polite">
+  <div class="workspaceTop"><b id="workspaceTitle">🎒 Ekwipunek</b><button type="button" onclick="showInventoryView('inventory')">← Wróć do ekwipunku</button></div>
+  <div id="inventoryMapSlot"></div>
+  <div id="inventoryTasksSlot"></div>
+  <div id="inventoryWarehouseSlot"></div>
+  <div id="inventoryCharacterSlot"><div id="characterSkills"></div></div>
+ </div>
+ <div class="invFooter"><span><kbd>E</kbd> Podnieś</span><span><kbd>H</kbd> Ekwipunek</span><span><kbd>ESC</kbd> Zamknij</span><span>Przedmioty: <b id="invCount">0</b></span></div>
+</div>
+<script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/07-character-inventory-system.js"></script>
+
+
+
+<div id="gameTasksPanel" role="dialog" aria-modal="true" aria-label="Zadania">
+ <button class="taskClose" type="button" onclick="toggleTasksPanel()">Zamknij ✕</button>
+ <h2>📜 Zadania na placu</h2>
+ <ul>
+  <li><b>Kompletowanie zamówień:</b> pobieraj potrzebny towar z regałów klawiszem E i dostarczaj go do Busa Klienta.</li>
+  <li><b>Obróbki blacharskie:</b> wykonuj zagięcia przy maszynie do gięcia, odbieraj gotowe obróbki i zanieś je na busa.</li>
+  <li><b>Dostawy:</b> rozładuj przyjeżdżający TIR lub HDS i odłóż towar na regały albo na plac.</li>
+  <li><b>Ciężkie materiały:</b> łaty i kontrłaty przewoź wózkiem widłowym (F); paleciak uruchom klawiszem J.</li>
+  <li><b>Kontrola zapasów:</b> użyj przycisku „Stan magazynu” lub klawisza T, aby pokazać albo ukryć stan.</li>
+ </ul>
+ <p style="opacity:.8;margin-bottom:0">Sterowanie: E – użyj/podnieś, Q – odłóż, M – mapa, H – ekwipunek.</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/08-script-20.js"></script>
+
+<script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/09-script-21.js"></script>
+
+
+
+
+
+
+
+<script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/10-dachekspert-touch-menu-js.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/11-dachekspert-reference-ui.js"></script>
+
+
+<!-- Ostateczna poprawka widoczności przycisku POMÓŻ: umieszczona po wszystkich stylach gry. -->
+
+
+
+
+
+
+
+
+
+
+
+<script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/12-dachekspert-esc-pause-menu.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/13-dachekspert-keybindings-v1.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/14-fullscreen-button-handler.js"></script>
+
+
+<button id="flashlightBtn" type="button" aria-label="Włącz latarkę" title="Latarka (O)">🔦 LATARKA</button>
+<div id="weatherPanel">
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><h2>🌦️ CENTRUM POGODY</h2><button type="button" id="weatherTopClose" aria-label="Zamknij pogodę" style="flex:0 0 auto;padding:7px 12px;background:#263747;border-color:#637b8e">✕</button></div>
+ <p class="weatherIntro">Ustaw pogodę i wygląd nawierzchni na otwartym placu hurtowni.</p>
+ <div class="weatherSection">
+  <h3>1. Warunki atmosferyczne</h3>
+  <div class="weatherChoices">
+   <button data-weather="clear">☀️ BEZ OPADÓW</button>
+   <button data-weather="rain">🌧️ DESZCZ</button>
+   <button data-weather="snow">❄️ ŚNIEG</button>
+  </div>
+  <div class="weatherRange"><label for="weatherSnowIntensity">Intensywność opadów śniegu</label><output id="weatherSnowIntensityOut">65%</output><input id="weatherSnowIntensity" type="range" min="0" max="100" value="65"></div>
+  <div class="weatherRange"><label for="weatherRainIntensity">Intensywność deszczu</label><output id="weatherRainIntensityOut">65%</output><input id="weatherRainIntensity" type="range" min="0" max="100" value="65"></div>
+  <div class="weatherRange"><label for="weatherWindIntensity">Siła wiatru</label><output id="weatherWindIntensityOut">30%</output><input id="weatherWindIntensity" type="range" min="0" max="100" value="30"></div>
+  <div class="weatherRange"><label for="weatherFogIntensity">Gęstość mgły</label><output id="weatherFogIntensityOut">20%</output><input id="weatherFogIntensity" type="range" min="0" max="100" value="20"></div>
+  <label class="weatherToggle"><input type="checkbox" id="weatherSun"><span>☀️ Słońce<small>Włącz lub wyłącz widoczne słońce.</small></span></label>
+  <label class="weatherToggle"><input type="checkbox" id="weatherFog"><span>🌫️ Mgła<small>Niezależna od deszczu i śniegu.</small></span></label>
+ </div>
+ <div class="weatherSection">
+  <h3>2. Pora dnia i jasność</h3>
+  <div class="weatherChoices">
+   <button type="button" data-time="day" class="active">☀️ DZIEŃ</button>
+   <button type="button" data-time="evening">🌆 WIECZÓR</button>
+   <button type="button" data-time="night">🌙 NOC</button>
+  </div>
+  <div class="weatherRange"><label for="weatherBrightness">Jasność otoczenia</label><output id="weatherBrightnessOut">100%</output><input id="weatherBrightness" type="range" min="5" max="150" value="100"></div>
+  <p class="weatherNote">W nocy zapalają się lampy przy wejściu do biura i magazynu. Latarkę włączysz klawiszem O lub przyciskiem po prawej stronie.</p>
+ </div>
+ <div class="weatherSection">
+  <h3>3. Wygląd podłoża</h3>
+  <label class="weatherToggle"><input type="checkbox" id="weatherPuddles"><span>💧 Kałuże na kostce<small>Rozmieszczone na otwartej części placu, z połyskiem mokrej nawierzchni.</small></span></label>
+  <label class="weatherToggle"><input type="checkbox" id="weatherSnowGround"><span>❄️ Biały śnieg na całym otwartym placu<small>Warstwa śniegu pokrywa plac na zewnątrz, z pominięciem wnętrza hali i obejmuje parking obok autobusów.</small></span></label>
+  <label class="weatherToggle"><input type="checkbox" id="weatherSnowTexture"><span>🧊 Teksturowany śnieg Poly Haven<small>Realistyczna tekstura asfaltu przysypanego śniegiem (Asphalt Snow). Włączenie automatycznie nakłada śnieg na plac i parking.</small></span></label>
+  <label class="weatherToggle"><input type="checkbox" id="weatherIceGround"><span>🧊 Lód na placu i parkingu<small>Przezroczysta, lekko błyszcząca warstwa lodu na tych samych obszarach.</small></span></label>
+  <label class="weatherToggle"><input type="checkbox" id="weatherSnowBuildings"><span>❄️ Śnieg na dachach budynków<small>Opcjonalna warstwa śniegu na połaci dachu.</small></span></label>
+  <label class="weatherToggle"><input type="checkbox" id="weatherIceBuildings"><span>🧊 Lód na dachach budynków<small>Oblodzenie połaci dachowych.</small></span></label>
+  <label class="weatherToggle"><input type="checkbox" id="weatherSnowRoofParts"><span>❄️ Śnieg na paletach, łatach i kontrłatach<small>Śnieg pokrywa drewniane palety, deski oraz elementy konstrukcji dachowej.</small></span></label>
+  <label class="weatherToggle"><input type="checkbox" id="weatherSnowCars"><span>❄️ Śnieg na dachach samochodów i autobusów<small>Opcjonalna warstwa śniegu na pojazdach zaparkowanych na terenie.</small></span></label>
+  <label class="weatherToggle"><input type="checkbox" id="weatherIceCars"><span>🧊 Lód na dachach samochodów i autobusów<small>Opcjonalne błyszczące oblodzenie dachów pojazdów.</small></span></label>
+  <label class="weatherToggle"><input type="checkbox" id="weatherWetCars"><span>💧 Mokre karoserie i dachy pojazdów<small>Efekt połysku po deszczu.</small></span></label>
+  <label class="weatherToggle"><input type="checkbox" id="weatherThunder"><span>⚡ Burza i błyskawice<small>Włącz dodatkowy efekt burzowy podczas deszczu.</small></span></label>
+  <div class="weatherRange"><label for="weatherSnowAmount">Grubość / widoczność śniegu</label><output id="weatherSnowAmountOut">75%</output><input id="weatherSnowAmount" type="range" min="20" max="100" value="75"></div>
+  <div class="weatherRange"><label for="weatherPuddleAmount">Ilość kałuż</label><output id="weatherPuddleAmountOut">65%</output><input id="weatherPuddleAmount" type="range" min="20" max="100" value="65"></div>
+ </div>
+ <div class="weatherSection">
+  <h3>4. Szybkie ustawienia</h3>
+  <div class="weatherChoices">
+   <button type="button" id="weatherPresetWet">🌧️ Mokry plac</button>
+   <button type="button" id="weatherPresetWinter">☃️ Zimowy plac</button>
+   <button type="button" id="weatherPresetReset">↺ Wyczyść efekty</button>
+  </div>
+  <p class="weatherNote">Efekty nawierzchni można włączać niezależnie od opadów. Przykład: śnieg może leżeć na placu nawet po wyłączeniu opadów.</p>
+ </div>
+ <div class="weatherActions">
+  <button class="weatherApply" id="weatherApply">ZASTOSUJ USTAWIENIA</button>
+  <button class="weatherClose" id="weatherClose">ZAMKNIJ · Y</button>
+ </div>
+</div>
+<script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/15-dachexpert-weather-system.js"></script>
+
+
+
+<script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/16-weather-hud-round-button-fix-js.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/17-weather-button-deduplicate.js"></script>
+
+<!-- ===== MISJE SPECJALNE: przycisk pod ikoną pogody, panel misji, karetka z Choroszczy i misje poszukiwawcze ===== -->
+
+<button id="specialMissionsBtn" type="button" title="Misje specjalne" aria-label="Misje specjalne">🎯</button>
+<div id="spmPanel"><h2>🎯 MISJE SPECJALNE</h2><p class="sub">Wybierz misję. Naraz można mieć aktywną tylko jedną.</p><div id="spmList"></div><button class="spmClose" type="button" id="spmCloseBtn">Zamknij</button></div>
+<div id="spmTracker"><b id="spmTTitle"></b><div id="spmTLine"></div><button type="button" id="spmAbort">✖ Przerwij misję (klawisz K)</button></div>
+<script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/18-script-30.js"></script>
+
+<script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/19-wall-guard.js"></script>
+
+<script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/20-player-platforms.js"></script>
+
+<script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/21-player-npc-collision-and-door-unstick.js"></script>
+
+
+<link href="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/fonts/fonts.css" rel="stylesheet"><script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/22-script-34.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/23-dx-profiler.js"></script>
+</body>
+
+
+<script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/24-dachekspert-audio-settings.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/25-final-current-wz-mission-hud.js"></script>
+
+
+<!-- FINAL FIX: widoczność misji w ekwipunku i na dole minimapy -->
+
+<script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/26-final-missions-visibility-fix-script.js"></script>
+
+</html>
+
+
+<!-- Uniwersalna rozmowa z pracownikami: przycisk pojawia się w pobliżu postaci -->
+
+<button id="talkNearbyBtn" type="button" onclick="openStaffTalk()">💬 ROZMOWA</button>
+<div id="staffTalkPanel"><h2 id="staffTalkTitle" style="margin:0 0 8px">💬 Rozmowa</h2><p id="staffTalkLine" style="background:#26384d;padding:11px;border-radius:9px">Wybierz temat rozmowy.</p><div id="staffTalkChoices"></div><button onclick="closeStaffTalk()">Zamknij rozmowę</button></div>
+<script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/27-script-39.js"></script>
+
+
+
+<script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/28-inventory-polish-v3-script.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/29-dachekspert-settings-tabs.js"></script>
+
+<script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/30-keyboard-menu-navigation-v2.js"></script>
+
+
+
+<script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/31-tomek-beta103-menu-behaviour.js"></script>
+
+
+
+
+
+
+
+<!-- Pasek poziomu i doświadczenia gracza -->
+
+<script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/32-tomek-player-xp-logic.js"></script>
+
+
+
+
+
+
+
+<!-- ZAPIS PEŁNEJ GRY DO PLIKU + PEŁNE WCZYTYWANIE -->
+<script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/33-full-game-save-file-fix.js"></script>
+
+<!-- RESPONSYWNY EKWIPUNEK: tylko tryby telefonu; komputer pozostaje bez zmian -->
+
+
+
+<!-- Układ końcowy: jeden zestaw ikon po prawej stronie minimapy. Zachowujemy oryginalne funkcje kliknięć. -->
+
+
+
+
+<!-- Końcowa, pojedyncza obsługa ikon: POMOCNIK nad ROZMOWĄ, bez migania. -->
+
+
+
+
+<!-- Jeden nadrzędny mechanizm widoczności i położenia ikon; usuwa konflikt starszych reguł. -->
+
+
+
+
+
+
+
+
+<script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/34-restored-stock-accessible-label.js"></script>
+
+<!-- Korekta HUD: zegar zawsze widoczny, misja WZ pod dniówką na samym dole. -->
+
+
+
+
+
+
+
+
+
+
+<script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/35-construction-shop-label.js"></script>
+
+<!-- DEAD RISING 3 INSPIRED: industrialny ekwipunek i pasek narzedzi -->
+
+
+
+
+
+<!-- FINAL UI + WZ WORKFLOW PATCH -->
+
+
+
+<div id="wzPaperwork" role="dialog" aria-modal="true" aria-label="Dokument WZ">
+ <section class="wz-sheet">
+  <div class="wz-top"><div><h2>DACHEXPERT · WYDANIE ZEWNĘTRZNE</h2><small>ORYGINAŁ DLA KLIENTA / KOPIA DLA MAGAZYNU</small></div><div class="wz-stamp">DOKUMENT WZ</div></div>
+  <div id="wzPaperworkBody"></div>
+  <div class="wz-actions"><button id="wzPaperClose" class="secondary" type="button">Zamknij · ESC</button></div>
+ </section>
+</div>
+<script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/36-wz-paperwork-workflow.js"></script>
+
+
+
+
+<!-- DachEkspert: odświeżone menu HD + czytelny tryb pauzy -->
+
+<script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/37-dachekspert-hd-main-and-pause-menu-v1-js.js"></script>
+<script src="assets/js/38-dachekspert-ac-gta-inventory-and-hand.js?v=20261218"></script>
