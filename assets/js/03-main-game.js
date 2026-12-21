@@ -2029,11 +2029,37 @@ function newVan(){
  loading.then(function(entry){
   if(entry){
    while(bus.children.length){var c=bus.children[0];bus.remove(c);if(!c.userData.noDispose)disposeObj(c)}
-   var sc=entry.scene.clone();var targetLen=8.5;var modelLen=entry.len>0.1?entry.len:1;var k=targetLen/modelLen;
-   sc.scale.setScalar(k);sc.position.set(-entry.cx*k,-entry.miny*k+.02,-entry.cz*k);sc.userData.noDispose=1;
+   var sc=entry.scene.clone();
+   /* Skala aut klientow: osobowe 3.9-4.8 m, SUV/pick-up ok. 4.7-5.9 m,
+      dostawcze 4.3-5.8 m, ciezsze ciezarowe do ok. 6.2 m. */
+   var file=String(selected||"").toLowerCase();
+   var targetLen=4.55;
+   if(/fiesta|volkswagen_gol|gol_2000/.test(file))targetLen=4.0;
+   else if(/nissan_leopard|bmw_m3|ford_focus|mondeo/.test(file))targetLen=4.55;
+   else if(/mercedes.*g.?class|g_class/.test(file))targetLen=4.75;
+   else if(/ram_1500/.test(file))targetLen=5.9;
+   else if(/transit_courier/.test(file))targetLen=4.35;
+   else if(/transit_connect/.test(file))targetLen=4.9;
+   else if(/ford_transit|express|savana/.test(file))targetLen=5.65;
+   else if(/hino_dutro|jumbo_truck/.test(file))targetLen=6.2;
+   var bb=new THREE.Box3().setFromObject(sc);
+   var size=bb.getSize(new THREE.Vector3());
+   /* Niektore modele maja dluzszy bok wzdluz X, a nie Z.
+      Obracamy je do wspolnej osi jazdy przed obliczeniem skali. */
+   if(size.x>size.z){
+    sc.rotation.y=-Math.PI/2;
+    sc.updateMatrixWorld(true);
+    bb.setFromObject(sc);
+    size=bb.getSize(new THREE.Vector3());
+   }
+   var modelLen=Math.max(size.x,size.z);
+   var k=targetLen/Math.max(.1,modelLen);
+   sc.scale.setScalar(k);
+   sc.position.set(-(bb.max.x+bb.min.x)*.5*k,-bb.min.y*k+.02,-(bb.max.z+bb.min.z)*.5*k);
+   sc.userData.noDispose=1;
    try{stripVanDoors(sc);if(window.VAN_HIDE)sc.traverse(m=>{if(m.isMesh&&window.VAN_HIDE.test(m.name||''))m.visible=false})}catch(e){}
    bus.add(sc);try{busPlates()}catch(e){console.warn("tablica busa:",e)}
-   label("BUS KLIENTA","#35506b",.42,0,2.8,0,bus);
+   label("AUTO KLIENTA","#35506b",.42,0,2.8,0,bus);
   }else{
    var i;do{i=ri(0,VANS.length-1)}while(i===vanLast&&VANS.length>1);vanLast=i;buildVan(VANS[i]);
   }
