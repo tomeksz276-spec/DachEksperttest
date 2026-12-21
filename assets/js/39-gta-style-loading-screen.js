@@ -1,4 +1,4 @@
-/* DachEkspert — ekran startowy, wskazowki i rzeczywisty postep modeli */
+/* DachEkspert — ekran ładowania uruchamiany po personalizacji postaci */
 (function(){
   const root=document.getElementById("deGtaLoading");
   if(!root)return;
@@ -7,17 +7,15 @@
   const status=root.querySelector(".de-load-status");
   const tipText=root.querySelector(".de-load-tip-text");
   const tips=[
-    "Sprawdzaj zamowienie klienta przed rozpoczeciem kompletacji.",
-    "Ciezkie palety przewoz wozkiem widlowym, a nie recznie.",
+    "Sprawdzaj zamówienie klienta przed rozpoczęciem kompletacji.",
+    "Ciężkie palety przewoź wózkiem widłowym, a nie ręcznie.",
     "Dokument WZ potwierdza wydanie towaru klientowi.",
-    "Uklad blach i profili dobieraj zgodnie z zamowieniem.",
-    "Odkladaj materialy na wyznaczone miejsca, aby nie blokowac przejazdow.",
-    "Rozmawiaj z pracownikami — moga przekazac dodatkowe zadania.",
-    "Wykonuj misje, aby zdobywac doswiadczenie i awansowac.",
-    "Przed wyjazdem dostawcy upewnij sie, ze ladunek jest kompletny."
+    "Dobieraj blachy i profile zgodnie z zamówieniem.",
+    "Odkładaj materiały na wyznaczone miejsca, aby nie blokować przejazdów.",
+    "Rozmawiaj z pracownikami — mogą przekazać dodatkowe zadania.",
+    "Wykonuj misje, aby zdobywać doświadczenie i awansować.",
+    "Przed wyjazdem dostawcy upewnij się, że ładunek jest kompletny."
   ];
-  let tipIndex=Math.floor(Math.random()*tips.length);
-  if(tipText)tipText.textContent=tips[tipIndex];
   const checkbox=document.getElementById("setLoadingTips");
   let tipsEnabled=true;
   try{tipsEnabled=localStorage.getItem("de_loading_tips")!=="0"}catch(e){}
@@ -28,46 +26,54 @@
     if(checkbox)checkbox.checked=tipsEnabled;
   }
   setTips(tipsEnabled);
-  if(checkbox){
-    checkbox.checked=tipsEnabled;
-    checkbox.addEventListener("change",()=>setTips(checkbox.checked));
-  }
-  let shown=3,finished=false;
-  function paint(value,label){
-    shown=Math.max(shown,Math.min(99,Math.round(value)));
-    if(bar)bar.style.width=shown+"%";
-    if(pct)pct.textContent=shown+"%";
-    if(label&&status)status.textContent=label;
-  }
-  paint(4,"Ladowanie gry...");
-  const started=Date.now();
-  const ticker=setInterval(()=>{
-    if(finished)return;
-    const source=Number(window.GH_BOOT_PROGRESS||0);
-    const elapsed=Date.now()-started;
-    const gentle=Math.min(82,4+elapsed/550);
-    paint(Math.max(shown,source?source:gentle),source>=94?"Finalizowanie modeli 3D...":"Wczytywanie modeli i otoczenia...");
-  },150);
-  function close(){
-    if(finished)return;
-    finished=true;
-    clearInterval(ticker);
+  if(checkbox){checkbox.checked=tipsEnabled;checkbox.addEventListener("change",()=>setTips(checkbox.checked));}
+  let running=false;
+  window.DE_START_GAME_LOADING=async function(){
+    if(running)return;
+    running=true;
+    if(tipText)tipText.textContent=tips[Math.floor(Math.random()*tips.length)];
+    root.classList.remove("de-load-done");
+    root.classList.add("de-load-active");
+    if(bar)bar.style.width="3%";
+    if(pct)pct.textContent="3%";
+    if(status)status.textContent="Ładowanie świata gry...";
+    const started=Date.now(),minimumMs=12000;
+    let completed=0,total=0,shown=3;
+    const pending=(window.__DE_PENDING_GLB||[]).length;
+    const ghCount=(window.GH_LISTS?((window.GH_LISTS.dostawcy.length?1:0)+(window.GH_LISTS.klient_auto.length?1:0)):0);
+    total=pending+ghCount;
+    const tick=setInterval(()=>{
+      const elapsed=Math.min(1,(Date.now()-started)/minimumMs);
+      const timePart=elapsed*68;
+      const assetPart=total?Math.min(27,(completed/total)*27):27;
+      const value=Math.min(96,Math.max(shown,3+timePart+assetPart));
+      shown=value;
+      if(bar)bar.style.width=value+"%";
+      if(pct)pct.textContent=Math.floor(value)+"%";
+      if(status){
+        if(completed<total&&pending>0)status.textContent="Wczytywanie samochodów na parkingu...";
+        else if(completed<total)status.textContent="Wczytywanie pojazdów klientów i dostawców...";
+        else if(Date.now()-started<minimumMs)status.textContent="Przygotowywanie świata gry...";
+        else status.textContent="Finalizowanie świata gry...";
+      }
+    },100);
+    const progress=()=>{completed++;};
+    const tasks=[];
+    if(window.GH_BOOT_READY)tasks.push(Promise.resolve(window.GH_BOOT_READY).catch(()=>false));
+    tasks.push(Promise.resolve().then(()=>window.__DE_LOAD_WORLD_MODELS?window.__DE_LOAD_WORLD_MODELS(progress):null));
+    tasks.push(Promise.resolve().then(()=>window.GH_PRELOAD_WORLD_MODELS?window.GH_PRELOAD_WORLD_MODELS(progress):null));
+    const loadPromise=Promise.all(tasks).catch(e=>{console.warn("Błąd wczytywania świata:",e);});
+    const waitPromise=new Promise(resolve=>setTimeout(resolve,minimumMs));
+    await Promise.all([loadPromise,waitPromise]);
+    clearInterval(tick);
     if(bar)bar.style.width="100%";
     if(pct)pct.textContent="100%";
     if(status)status.textContent="Gotowe — witaj w DachEkspert!";
+    await new Promise(resolve=>setTimeout(resolve,350));
     root.classList.add("de-load-done");
-    setTimeout(()=>root.remove(),700);
-  }
-  const minTime=new Promise(resolve=>setTimeout(resolve,1300));
-  const ready=window.GH_BOOT_READY;
-  let gameReady;
-  if(ready&&typeof ready.then==="function")gameReady=ready.catch(e=>{console.warn("Preload modeli:",e);});
-  else gameReady=new Promise(resolve=>{
-    if(document.readyState==="complete")resolve();
-    else window.addEventListener("load",resolve,{once:true});
-  });
-  Promise.race([
-    Promise.all([minTime,gameReady]),
-    new Promise(resolve=>setTimeout(resolve,30000))
-  ]).then(close);
+    await new Promise(resolve=>setTimeout(resolve,700));
+    root.classList.remove("de-load-active");
+    root.style.display="none";
+    running=false;
+  };
 })();
