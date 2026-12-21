@@ -4370,24 +4370,6 @@ pln(.5,.5,TL(128,128,g=>{g.fillStyle='#fff';g.beginPath();g.arc(64,64,62,0,7);g.
    TYŁEM do płotu (prostopadle, przodem na zachód). Miejsca jest ok. 3,6 m między płotem a pasem busa/TIR-a (x≈-8,6…-9,3),
    więc auta są krótsze (3,6 m) – przód może minimalnie wchodzić na skraj pasa. --- */
 /* Korekta materiałów modeli aut GLB: zachowuje mapy/tekstury, ale rozjaśnia zbyt ciemne materiały. */
-function brightenCarGLB(root){
- root.traverse(o=>{
-  if(!o.isMesh||!o.material)return;
-  const fix=m=>{
-   if(!m||!m.color)return m;
-   const n=m.clone();
-   /* Podnieś bazowy kolor, ale nie usuwaj map tekstur ani przezroczystości. */
-   n.color.setRGB(Math.max(n.color.r,.72),Math.max(n.color.g,.72),Math.max(n.color.b,.72));
-   /* Emisja własna uniezależnia karoserię od słabego światła i cieni sceny. */
-   if(n.emissive){n.emissive.setRGB(.62,.62,.62);n.emissiveIntensity=1.15;}
-   if('roughness' in n)n.roughness=Math.max(n.roughness||0,.52);
-   if('metalness' in n)n.metalness=Math.min(n.metalness||0,.22);
-   n.needsUpdate=true;return n;
-  };
-  o.material=Array.isArray(o.material)?o.material.map(fix):fix(o.material);
-  o.castShadow=true;o.receiveShadow=true;
- });
-}
 /* Dwa auta przy betonowym płocie – rzeczywiste modele GLB z folderu parking. */
 function parkRepoModel(file,x,z,len){
  const rig=new THREE.Group();rig.position.set(x,.07,z);rig.rotation.y=Math.PI;scene.add(rig);
@@ -4396,18 +4378,11 @@ function parkRepoModel(file,x,z,len){
  window.ghLoadGLBRaw('parking',file).then(g=>{
   if(!g||!g.scene)return;
   try{
-   const root=g.scene;brightenCarGLB(root);root.updateMatrixWorld(true);
+   const root=g.scene;root.updateMatrixWorld(true);
    const box=new THREE.Box3().setFromObject(root),sx=box.max.x-box.min.x,sz=box.max.z-box.min.z;
    const longZ=sz>sx,modelLen=Math.max(sx,sz),k=len/modelLen;
    const inner=new THREE.Group();inner.position.set(-(box.max.x+box.min.x)/2,-box.min.y,-(box.max.z+box.min.z)/2);inner.add(root);
    const body=new THREE.Group();body.add(inner);body.rotation.y=longZ?Math.PI/2:0;body.scale.setScalar(k);rig.add(body);
-   const roof=new THREE.Mesh(new THREE.BoxGeometry(len*.68,.035,1.35),new THREE.MeshPhongMaterial({color:0xf4f7fb,transparent:true,opacity:.82,shininess:18}));
-   roof.position.set(0,k*(box.max.y-box.min.y)*.88,0);roof.visible=false;rig.add(roof);
-   const ice=new THREE.Mesh(new THREE.BoxGeometry(len*.68,.022,1.35),new THREE.MeshPhongMaterial({color:0x9bdff5,transparent:true,opacity:.42,shininess:120,specular:0xffffff,depthWrite:false}));
-   ice.position.copy(roof.position);ice.position.y+=.025;ice.visible=false;rig.add(ice);
-   const wet=new THREE.Mesh(new THREE.BoxGeometry(len*.68,.018,1.35),new THREE.MeshPhongMaterial({color:0x52798e,transparent:true,opacity:.28,shininess:125,specular:0xffffff,depthWrite:false}));
-   wet.position.copy(roof.position);wet.position.y+=.05;wet.visible=false;rig.add(wet);
-   weatherCarSurfaces.push({snow:roof,ice,wet});
   }catch(e){console.warn('Parking GLB:',file,e)}
  }).catch(e=>console.warn('Parking GLB:',file,e));
 }
