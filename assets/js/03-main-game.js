@@ -2019,7 +2019,26 @@ function busPlates(){
    const z=(best&&Math.abs(best.z-end)<.45?best.z:end)+sg*.012;
    const m=new THREE.Mesh(new THREE.PlaneGeometry(.52,.114),mat);m.position.set(0,best?best.y:bb.min.y+.55,z);m.rotation.y=sg>0?0:Math.PI;m.name='tablica';bus.add(m)})
  }finally{bus.position.copy(sp0);bus.rotation.copy(sr0);bus.updateMatrixWorld(true)}}
-function newVan(){window.ghLoadRandom("klient_auto").then(function(entry){if(entry){while(bus.children.length){var c=bus.children[0];bus.remove(c);if(!c.userData.noDispose)disposeObj(c)}var sc=entry.scene.clone();var targetLen=5.2;var modelLen=entry.len>0.1?entry.len:1;var k=targetLen/modelLen;sc.scale.setScalar(k);sc.position.set(-entry.cx*k,-entry.miny*k+.02,-entry.cz*k);sc.userData.noDispose=1;try{stripVanDoors(sc);if(window.VAN_HIDE)sc.traverse(m=>{if(m.isMesh&&window.VAN_HIDE.test(m.name||''))m.visible=false})}catch(e){}bus.add(sc);try{busPlates()}catch(e){console.warn("tablica busa:",e)}label("BUS KLIENTA","#35506b",.42,0,2.8,0,bus)}else{var i;do{i=ri(0,VANS.length-1)}while(i===vanLast&&VANS.length>1);vanLast=i;buildVan(VANS[i])}})}
+let lastClientVanName=null;
+function newVan(){
+ var names=(window.GH_LISTS&&window.GH_LISTS.klient_auto)||[];
+ var choices=names.length>1?names.filter(function(n){return n!==lastClientVanName}):names;
+ var selected=choices.length?choices[Math.floor(Math.random()*choices.length)]:null;
+ if(selected)lastClientVanName=selected;
+ var loading=selected&&window.ghLoadGLB?window.ghLoadGLB("klient_auto",selected):window.ghLoadRandom("klient_auto");
+ loading.then(function(entry){
+  if(entry){
+   while(bus.children.length){var c=bus.children[0];bus.remove(c);if(!c.userData.noDispose)disposeObj(c)}
+   var sc=entry.scene.clone();var targetLen=5.2;var modelLen=entry.len>0.1?entry.len:1;var k=targetLen/modelLen;
+   sc.scale.setScalar(k);sc.position.set(-entry.cx*k,-entry.miny*k+.02,-entry.cz*k);sc.userData.noDispose=1;
+   try{stripVanDoors(sc);if(window.VAN_HIDE)sc.traverse(m=>{if(m.isMesh&&window.VAN_HIDE.test(m.name||''))m.visible=false})}catch(e){}
+   bus.add(sc);try{busPlates()}catch(e){console.warn("tablica busa:",e)}
+   label("BUS KLIENTA","#35506b",.42,0,2.8,0,bus);
+  }else{
+   var i;do{i=ri(0,VANS.length-1)}while(i===vanLast&&VANS.length>1);vanLast=i;buildVan(VANS[i]);
+  }
+ });
+}
 newVan();bus.position.set(-2.6,busGroundY(8),8);bus.rotation.y=0;bus.visible=false;scene.add(bus);const B={ph:'away',s:0,t:0,len:85};
 /* trasy busa klienta: wjazd bramą, zawracanie na placu, postój frontem do bramy, wyjazd bramą */
 function mkRoute(segs){const d=[];segs.forEach(sg=>{if(sg.line){const [a,b]=sg.line,L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(L/.5));for(let i=(d.length?1:0);i<=n;i++)d.push([a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n])}else{const [cx,cz,R,p0,p1]=sg.arc,n=Math.max(2,Math.ceil(Math.abs(p1-p0)*R/.5));for(let i=(d.length?1:0);i<=n;i++){const p=p0+(p1-p0)*i/n;d.push([cx+R*Math.cos(p),cz+R*Math.sin(p)])}}});const c=[0];for(let i=1;i<d.length;i++)c.push(c[i-1]+Math.hypot(d[i][0]-d[i-1][0],d[i][1]-d[i-1][1]));return{d,c,len:c[c.length-1]}}
