@@ -1125,7 +1125,7 @@ shift(m2,16);
 const GH_RAW='https://raw.githubusercontent.com/tomeksz276-spec/DachEksperttest/main/samochody/';
 /* Modele aut na parkingu czekaja do potwierdzenia personalizacji. */
 window.__DE_PENDING_GLB=window.__DE_PENDING_GLB||[];
-window.__DE_WORLD_LOAD_ALLOWED=false;
+window.__DE_WORLD_LOAD_ALLOWED=true;
 window.__DE_LOAD_WORLD_MODELS=async function(onProgress){
   window.__DE_WORLD_LOAD_ALLOWED=true;
   const queue=window.__DE_PENDING_GLB.splice(0);
