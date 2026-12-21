@@ -4379,20 +4379,7 @@ function parkRepoModel(file,x,z,len){
   if(!g||!g.scene)return;
   try{
    const root=g.scene;
-   /* Korekta wyłącznie lakieru aut parkingowych: zachowuje tekstury szyb i lamp. */
-   const paintFactor=file==='bmw_e34_stance_style.glb'?.43:.68;
-   root.traverse(o=>{
-    if(!o.isMesh||!o.material)return;
-    const fix=m=>{
-     if(!m)return m;
-     const n=m.clone(),tag=((m.name||'')+' '+(o.name||'')).toLowerCase();
-     const detail=/glass|window|szyb|lamp|light|head|tail|tire|tyre|wheel|rubber|chrome|metal|lens/.test(tag);
-     if(!detail&&n.color)n.color.multiplyScalar(paintFactor);
-     if(!detail){n.transparent=false;n.opacity=1;n.depthWrite=true;n.alphaTest=0;if(n.emissive)n.emissive.setRGB(0,0,0);}
-     n.needsUpdate=true;return n;
-    };
-    o.material=Array.isArray(o.material)?o.material.map(fix):fix(o.material);
-   });
+   /* Oryginalne materiały i tekstury modeli GLB — bez korekt kolorów. */
    root.updateMatrixWorld(true);
    const box=new THREE.Box3().setFromObject(root),sx=box.max.x-box.min.x,sz=box.max.z-box.min.z;
    const longZ=sz>sx,modelLen=Math.max(sx,sz),k=len/modelLen;
@@ -4401,7 +4388,7 @@ function parkRepoModel(file,x,z,len){
   }catch(e){console.warn('Parking GLB:',file,e)}
  }).catch(e=>console.warn('Parking GLB:',file,e));
 }
-parkRepoModel('bmw_e34_stance_style.glb',-6.18,51.8,3.6);
+parkRepoModel('audi_a4_b8.glb',-6.18,51.8,3.6);
 parkRepoModel('volvo_v60_polestar_2013.glb',-6.28,54.9,3.6);
 /* --- 2 auta we wnęce między biurem a budynkiem sto (za siatkowym płotem, przodem na zachód; drzewa z tego miejsca usunięte) --- */
 window.__mkCar=mkCar;/* te dwa auta przyjeżdżają teraz rano – patrz DOJAZDY */
