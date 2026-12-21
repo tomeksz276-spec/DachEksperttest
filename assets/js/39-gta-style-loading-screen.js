@@ -4,7 +4,7 @@
   if(!root)return;
   /* Start strony i personalizacja nigdy nie pokazuja ekranu ladowania. */
   root.classList.remove("de-load-active","de-load-done");
-  root.style.setProperty("display","none","important");
+  root.style.display="none";
   const bar=root.querySelector(".de-load-fill");
   const pct=root.querySelector(".de-load-percent");
   const status=root.querySelector(".de-load-status");
@@ -37,7 +37,7 @@
     running=true;
     if(tipText)tipText.textContent=tips[Math.floor(Math.random()*tips.length)];
     root.classList.remove("de-load-done");
-    root.style.removeProperty("display");
+    root.style.setProperty("display","flex","important");
     root.classList.add("de-load-active");
     if(bar)bar.style.width="3%";
     if(pct)pct.textContent="3%";
@@ -78,7 +78,7 @@
     root.classList.add("de-load-done");
     await new Promise(resolve=>setTimeout(resolve,700));
     root.classList.remove("de-load-active");
-    root.style.setProperty("display","none","important");
+    root.style.display="none";
     running=false;
     return true;
   };
