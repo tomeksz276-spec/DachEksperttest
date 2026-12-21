@@ -474,3 +474,22 @@
 
 <script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/37-dachekspert-hd-main-and-pause-menu-v1-js.js"></script>
 <script src="assets/js/38-dachekspert-ac-gta-inventory-and-hand.js?v=20261218"></script>
+<!-- DachEkspert: finalny hak startu gry po zatwierdzeniu personalizacji -->
+<script>
+(function(){
+  if(window.__DE_FINAL_START_HOOK__)return;
+  window.__DE_FINAL_START_HOOK__=true;
+  var previous=window.finishNewGame;
+  window.finishNewGame=function(){
+    if(typeof previous==="function")previous.apply(this,arguments);
+    window.DE_ALLOW_POST_CUSTOM_LOAD=true;
+    if(typeof window.DE_START_GAME_LOADING==="function"){
+      window.DE_START_GAME_LOADING().then(function(){
+        if(typeof window.toast==="function")window.toast("Gotowe! Rozpoczynasz pracę w hurtowni dekarskiej.");
+      }).catch(function(e){console.error("DachEkspert loading:",e);});
+    }else{
+      console.error("DachEkspert: brak DE_START_GAME_LOADING — skrypt 39 nie został załadowany.");
+    }
+  };
+})();
+</script>
