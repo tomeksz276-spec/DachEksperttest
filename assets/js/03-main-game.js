@@ -4380,7 +4380,7 @@ function parkRepoModel(file,x,z,len){
   try{
    const root=g.scene;
    /* Delikatnie rozjaśniamy wyłącznie Audi; tekstury pozostają przypięte do materiałów. */
-   if(file==='audi_a4_b8.glb')root.traverse(o=>{if(o.isMesh){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m&&m.color){m.color.multiplyScalar(1.25);m.needsUpdate=true;}})}});
+   if(file==='audi_a4_b8.glb')root.traverse(o=>{if(o.isMesh){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m&&m.color){m.color.multiplyScalar(1.5);if((m.metalness||0)>.25&&m.emissive){m.emissive.set(0x171b22);m.emissiveIntensity=.3;}m.needsUpdate=true;}})}});
    root.updateMatrixWorld(true);
    const box=new THREE.Box3().setFromObject(root),sx=box.max.x-box.min.x,sz=box.max.z-box.min.z;
    const longZ=sz>sx,modelLen=Math.max(sx,sz),k=len/modelLen;
