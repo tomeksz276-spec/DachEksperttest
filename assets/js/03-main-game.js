@@ -4369,7 +4369,31 @@ pln(.5,.5,TL(128,128,g=>{g.fillStyle='#fff';g.beginPath();g.arc(64,64,62,0,7);g.
 /* --- parking przy betonowym płocie firmy z autobusami: bez malowanych linii, dwa ciemne auta (Golf, Opel) zaparkowane
    TYŁEM do płotu (prostopadle, przodem na zachód). Miejsca jest ok. 3,6 m między płotem a pasem busa/TIR-a (x≈-8,6…-9,3),
    więc auta są krótsze (3,6 m) – przód może minimalnie wchodzić na skraj pasa. --- */
-park(0x1b1e23,-6.18,51.8,Math.PI,3.6);park(0x2a2d31,-6.28,54.9,Math.PI,3.6);
+/* Dwa auta przy betonowym płocie – rzeczywiste modele GLB z folderu parking. */
+function parkRepoModel(file,x,z,len){
+ const rig=new THREE.Group();rig.position.set(x,.07,z);rig.rotation.y=Math.PI;scene.add(rig);
+ (window.__DYN=window.__DYN||[]).push(rig);
+ BL.push([x-len/2+.1,x+len/2-.1,z-.9,z+.9]);
+ window.ghLoadGLBRaw('parking',file).then(g=>{
+  if(!g||!g.scene)return;
+  try{
+   const root=g.scene;root.updateMatrixWorld(true);
+   const box=new THREE.Box3().setFromObject(root),sx=box.max.x-box.min.x,sz=box.max.z-box.min.z;
+   const longZ=sz>sx,modelLen=Math.max(sx,sz),k=len/modelLen;
+   const inner=new THREE.Group();inner.position.set(-(box.max.x+box.min.x)/2,-box.min.y,-(box.max.z+box.min.z)/2);inner.add(root);
+   const body=new THREE.Group();body.add(inner);body.rotation.y=longZ?Math.PI/2:0;body.scale.setScalar(k);rig.add(body);
+   const roof=new THREE.Mesh(new THREE.BoxGeometry(len*.68,.035,1.35),new THREE.MeshPhongMaterial({color:0xf4f7fb,transparent:true,opacity:.82,shininess:18}));
+   roof.position.set(0,k*(box.max.y-box.min.y)*.88,0);roof.visible=false;rig.add(roof);
+   const ice=new THREE.Mesh(new THREE.BoxGeometry(len*.68,.022,1.35),new THREE.MeshPhongMaterial({color:0x9bdff5,transparent:true,opacity:.42,shininess:120,specular:0xffffff,depthWrite:false}));
+   ice.position.copy(roof.position);ice.position.y+=.025;ice.visible=false;rig.add(ice);
+   const wet=new THREE.Mesh(new THREE.BoxGeometry(len*.68,.018,1.35),new THREE.MeshPhongMaterial({color:0x52798e,transparent:true,opacity:.28,shininess:125,specular:0xffffff,depthWrite:false}));
+   wet.position.copy(roof.position);wet.position.y+=.05;wet.visible=false;rig.add(wet);
+   weatherCarSurfaces.push({snow:roof,ice,wet});
+  }catch(e){console.warn('Parking GLB:',file,e)}
+ }).catch(e=>console.warn('Parking GLB:',file,e));
+}
+parkRepoModel('bmw_e34_stance_style.glb',-6.18,51.8,3.6);
+parkRepoModel('volvo_v60_polestar_2013.glb',-6.28,54.9,3.6);
 /* --- 2 auta we wnęce między biurem a budynkiem sto (za siatkowym płotem, przodem na zachód; drzewa z tego miejsca usunięte) --- */
 window.__mkCar=mkCar;/* te dwa auta przyjeżdżają teraz rano – patrz DOJAZDY */
 
@@ -5696,6 +5720,22 @@ const COM=[
 COM.forEach(c=>{c.w=WK.find(w=>w.name===c.n);c.w.entry='away';
  const rig=new THREE.Group(),car=window.__mkCar(c.col,3.9);car.position.y=.07;rig.add(car);rig.visible=false;scene.add(rig);(window.__DYN=window.__DYN||[]).push(rig);
  c.car={rig,tid:'com_'+c.n,hl:2.05,hw:.95};c.bl=[PX-2.05,PX+2.05,c.z-1,c.z+1];c.st='init'});
+/* Grzegorz dojeżdża teraz Suzuki SX4 Sportback; zachowujemy dotychczasowy rig, trasę i kolizje. */
+(function(){
+ const c=COM.find(v=>v.n==='Grzegorz');if(!c||!window.ghLoadGLBRaw)return;
+ window.ghLoadGLBRaw('gauto','suzuki_sx4_sportback.glb').then(g=>{
+  if(!g||!g.scene)return;
+  try{
+   const root=g.scene;root.updateMatrixWorld(true);
+   const box=new THREE.Box3().setFromObject(root),sx=box.max.x-box.min.x,sz=box.max.z-box.min.z;
+   const longZ=sz>sx,k=3.9/Math.max(sx,sz);
+   const inner=new THREE.Group();inner.position.set(-(box.max.x+box.min.x)/2,-box.min.y,-(box.max.z+box.min.z)/2);inner.add(root);
+   const body=new THREE.Group();body.add(inner);body.rotation.y=longZ?Math.PI/2:0;body.scale.setScalar(k);body.position.y=.07;
+   while(c.car.rig.children.length)c.car.rig.remove(c.car.rig.children[0]);
+   c.car.rig.add(body);
+  }catch(e){console.warn('Suzuki Grzegorza:',e)}
+ }).catch(e=>console.warn('Suzuki Grzegorza:',e));
+})();
 function comPark(c){c.car.driving=false;c.car.rig.visible=true;c.car.rig.position.set(PX,0,c.z);c.car.rig.rotation.y=Math.PI;if(BL.indexOf(c.bl)<0)BL.push(c.bl)}
 function comAway(c){c.st='away';c.car.driving=false;c.car.rig.visible=false;const i=BL.indexOf(c.bl);if(i>=0)BL.splice(i,1);c.w.entry='away';c.w.path=null}
 function comWork(c){const w=c.w;c.st='work';w.entry=null;w.path=null;w.pathIndex=0;w.stuck=0;w.retryPath=0;w.taskIndex=-1;workerTarget(w)}
