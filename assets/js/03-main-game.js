@@ -2480,6 +2480,7 @@ window.customizeColor=(part,color)=>{const c=CHARS[playerChar];if(!c)return;c[pa
 window.finishNewGame=()=>{
  $('customMenu').style.display='none';$('driverMenu').style.display='none';$('mainMenu').style.display='none';
  gameStarted=true;document.body.classList.add('started');menuInGame(true);setPlayerChar(playerChar);
+ window.DE_ALLOW_POST_CUSTOM_LOAD=true;
  if(window.DE_START_GAME_LOADING){
   window.DE_START_GAME_LOADING().then(()=>toast('Gotowe! Pojazdy są już wczytane. Rozpoczynasz pracę w hurtowni dekarskiej.'))
    .catch(e=>{console.warn('Ładowanie świata:',e);toast('Rozpoczynasz pracę w hurtowni dekarskiej.')});
