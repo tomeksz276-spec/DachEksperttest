@@ -76,11 +76,21 @@ window.npcPlayAnim=function(group,name,onFinish){
 window.npcRemoveMixer=function(group){if(group&&group.uuid)window.__NPC_MIXERS.delete(group.uuid);};
   window.ghLoadRandom=function(folder){const name=window.ghRandom(folder);if(!name)return Promise.resolve(null);return window.ghLoadGLB(folder,name);};
   window.__GH_DELIVERY_GRP=null;
-  Promise.all([fetchList("klient_auto"),fetchList("dostawcy"),fetchList("klienci"),fetchList("pracownicy")]).then(([ka,d,kl,pr])=>{
+  window.GH_BOOT_PROGRESS=5;
+  window.GH_BOOT_READY=Promise.all([fetchList("klient_auto"),fetchList("dostawcy"),fetchList("klienci"),fetchList("pracownicy")]).then(async([ka,d,kl,pr])=>{
     window.GH_LISTS.klient_auto=ka;window.GH_LISTS.dostawcy=d;window.GH_LISTS.klienci=kl;
-    window.GH_READY=true;
+    window.GH_READY=true;window.GH_BOOT_PROGRESS=32;
     window.__dbg&&console.log("GH klient_auto:",ka.length,"| dostawcy:",d.length,"| klienci:",kl.length,"| pracownicy:",pr.length);
-    if(d.length)window.ghLoadRandom("dostawcy").catch(()=>{});
-    if(ka.length)window.ghLoadRandom("klient_auto").catch(()=>{});
-  });
+    const jobs=[];
+    if(d.length)jobs.push(window.ghLoadRandom("dostawcy"));
+    if(ka.length)jobs.push(window.ghLoadRandom("klient_auto"));
+    if(jobs.length){
+      let done=0;
+      await Promise.all(jobs.map(p=>Promise.resolve(p).catch(e=>{console.warn("Model startowy:",e);return null;}).then(v=>{
+        done++;window.GH_BOOT_PROGRESS=32+Math.round(63*done/jobs.length);return v;
+      })));
+    }
+    window.GH_BOOT_PROGRESS=100;
+    return true;
+  }).catch(e=>{console.warn("GH startup preload:",e);window.GH_BOOT_PROGRESS=100;return false;});
 })();
