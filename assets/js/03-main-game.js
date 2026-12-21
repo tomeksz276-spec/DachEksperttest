@@ -2033,19 +2033,18 @@ function newVan(){
    /* Skala aut klientow: osobowe 3.9-4.8 m, SUV/pick-up ok. 4.7-5.9 m,
       dostawcze 4.3-5.8 m, ciezsze ciezarowe do ok. 6.2 m. */
    var file=String(selected||"").toLowerCase();
-   var targetLen=4.55;
-   if(/fiesta|volkswagen_gol|gol_2000/.test(file))targetLen=4.0;
-   else if(/nissan_leopard|bmw_m3|ford_focus|mondeo/.test(file))targetLen=4.55;
-   else if(/mercedes.*g.?class|g_class/.test(file))targetLen=4.75;
-   else if(/ram_1500/.test(file))targetLen=5.9;
-   else if(/transit_courier/.test(file))targetLen=4.35;
-   else if(/transit_connect/.test(file))targetLen=4.9;
-   else if(/ford_transit|express|savana/.test(file))targetLen=5.65;
-   else if(/hino_dutro|jumbo_truck/.test(file))targetLen=6.2;
+   var targetLen=4.55,targetHeight=1.65,targetWidth=1.9;
+   if(/fiesta|volkswagen_gol|gol_2000/.test(file)){targetLen=4.0;targetHeight=1.55;targetWidth=1.75}
+   else if(/nissan_leopard|bmw_m3|ford_focus|mondeo/.test(file)){targetLen=4.55;targetHeight=1.55;targetWidth=1.85}
+   else if(/mercedes.*g.?class|g_class/.test(file)){targetLen=4.75;targetHeight=2.0;targetWidth=2.05}
+   else if(/ram_1500/.test(file)){targetLen=5.9;targetHeight=2.0;targetWidth=2.15}
+   else if(/transit_courier/.test(file)){targetLen=4.35;targetHeight=1.95;targetWidth=1.9}
+   else if(/transit_connect/.test(file)){targetLen=4.9;targetHeight=2.0;targetWidth=1.95}
+   else if(/ford_transit|express|savana/.test(file)){targetLen=5.65;targetHeight=2.5;targetWidth=2.1}
+   else if(/hino_dutro|jumbo_truck/.test(file)){targetLen=6.2;targetHeight=2.8;targetWidth=2.35}
    var bb=new THREE.Box3().setFromObject(sc);
    var size=bb.getSize(new THREE.Vector3());
-   /* Niektore modele maja dluzszy bok wzdluz X, a nie Z.
-      Obracamy je do wspolnej osi jazdy przed obliczeniem skali. */
+   /* Ujednolicenie osi: dluzszy wymiar ustawiamy wzdluz kierunku jazdy. */
    if(size.x>size.z){
     sc.rotation.y=-Math.PI/2;
     sc.updateMatrixWorld(true);
@@ -2053,7 +2052,9 @@ function newVan(){
     size=bb.getSize(new THREE.Vector3());
    }
    var modelLen=Math.max(size.x,size.z);
-   var k=targetLen/Math.max(.1,modelLen);
+   /* Ograniczamy jednoczesnie dlugosc, wysokosc i szerokosc:
+      modele z nietypowa skala nie moga juz urosnac do rozmiaru budynku. */
+   var k=Math.min(targetLen/Math.max(.1,modelLen),targetHeight/Math.max(.1,size.y),targetWidth/Math.max(.1,size.x));
    sc.scale.setScalar(k);
    sc.position.set(-(bb.max.x+bb.min.x)*.5*k,-bb.min.y*k+.02,-(bb.max.z+bb.min.z)*.5*k);
    sc.userData.noDispose=1;
