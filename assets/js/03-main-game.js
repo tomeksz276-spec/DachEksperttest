@@ -2029,7 +2029,7 @@ function newVan(){
  loading.then(function(entry){
   if(entry){
    while(bus.children.length){var c=bus.children[0];bus.remove(c);if(!c.userData.noDispose)disposeObj(c)}
-   var sc=entry.scene.clone();var targetLen=5.2;var modelLen=entry.len>0.1?entry.len:1;var k=targetLen/modelLen;
+   var sc=entry.scene.clone();var targetLen=6.76;var modelLen=entry.len>0.1?entry.len:1;var k=targetLen/modelLen;
    sc.scale.setScalar(k);sc.position.set(-entry.cx*k,-entry.miny*k+.02,-entry.cz*k);sc.userData.noDispose=1;
    try{stripVanDoors(sc);if(window.VAN_HIDE)sc.traverse(m=>{if(m.isMesh&&window.VAN_HIDE.test(m.name||''))m.visible=false})}catch(e){}
    bus.add(sc);try{busPlates()}catch(e){console.warn("tablica busa:",e)}
