@@ -5720,7 +5720,7 @@ COM.forEach(c=>{c.w=WK.find(w=>w.name===c.n);c.w.entry='away';
  window.ghLoadGLBRaw('gauto','suzuki_sx4_sportback.glb').then(g=>{
   if(!g||!g.scene)return;
   try{
-   const root=g.scene;brightenCarGLB(root);root.updateMatrixWorld(true);
+   const root=g.scene;root.updateMatrixWorld(true);
    const box=new THREE.Box3().setFromObject(root),sx=box.max.x-box.min.x,sz=box.max.z-box.min.z;
    const longZ=sz>sx,k=3.9/Math.max(sx,sz);
    const inner=new THREE.Group();inner.position.set(-(box.max.x+box.min.x)/2,-box.min.y,-(box.max.z+box.min.z)/2);inner.add(root);
