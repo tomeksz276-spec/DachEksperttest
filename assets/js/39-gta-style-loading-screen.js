@@ -2,6 +2,10 @@
 (function(){
   const root=document.getElementById("deGtaLoading");
   if(!root)return;
+  /* Start strony i personalizacja nigdy nie pokazuja ekranu ladowania. */
+  root.classList.remove("de-load-active","de-load-done");
+  root.style.setProperty("display","none","important");
+  window.DE_ALLOW_POST_CUSTOM_LOAD=false;
   const bar=root.querySelector(".de-load-fill");
   const pct=root.querySelector(".de-load-percent");
   const status=root.querySelector(".de-load-status");
@@ -29,10 +33,13 @@
   if(checkbox){checkbox.checked=tipsEnabled;checkbox.addEventListener("change",()=>setTips(checkbox.checked));}
   let running=false;
   window.DE_START_GAME_LOADING=async function(){
-    if(running)return;
+    /* Wywołanie jest dozwolone wyłącznie po kliknięciu rozpoczęcia gry po personalizacji. */
+    if(window.DE_ALLOW_POST_CUSTOM_LOAD!==true)return false;
+    if(running)return false;
     running=true;
     if(tipText)tipText.textContent=tips[Math.floor(Math.random()*tips.length)];
     root.classList.remove("de-load-done");
+    root.style.removeProperty("display");
     root.classList.add("de-load-active");
     if(bar)bar.style.width="3%";
     if(pct)pct.textContent="3%";
@@ -73,7 +80,9 @@
     root.classList.add("de-load-done");
     await new Promise(resolve=>setTimeout(resolve,700));
     root.classList.remove("de-load-active");
-    root.style.display="none";
+    root.style.setProperty("display","none","important");
+    window.DE_ALLOW_POST_CUSTOM_LOAD=false;
     running=false;
+    return true;
   };
 })();
