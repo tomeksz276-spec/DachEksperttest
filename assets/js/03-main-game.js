@@ -2480,11 +2480,7 @@ window.customizeColor=(part,color)=>{const c=CHARS[playerChar];if(!c)return;c[pa
 window.finishNewGame=()=>{
  $('customMenu').style.display='none';$('driverMenu').style.display='none';$('mainMenu').style.display='none';
  gameStarted=true;document.body.classList.add('started');menuInGame(true);setPlayerChar(playerChar);
- window.DE_ALLOW_POST_CUSTOM_LOAD=true;
- if(window.DE_START_GAME_LOADING){
-  window.DE_START_GAME_LOADING().then(()=>toast('Gotowe! Pojazdy są już wczytane. Rozpoczynasz pracę w hurtowni dekarskiej.'))
-   .catch(e=>{console.warn('Ładowanie świata:',e);toast('Rozpoczynasz pracę w hurtowni dekarskiej.')});
- }else toast('Gotowe! Rozpoczynasz pracę w hurtowni dekarskiej.');
+ toast('Przygotowuję świat gry...');
 };
 window.chooseDriver=i=>setDriver(i);window.startWithDriver=()=>{ $('driverMenu').style.display='none'; if(gameStarted){$('mainMenu').style.display='none';toast('Twoja postać: '+CHARS[playerChar].n+(CHARS[playerChar].d>=0?' (pracownik)':' (na pieszo)'));}else{$('mainMenu').style.display='block';$('menuStatus').textContent='Postać wybrana: '+CHARS[playerChar].n+'. Kliknij „Nowa gra”, aby rozpocząć.';} setPlayerChar(playerChar);};setDriver(5);$('driverBtn').onclick=openDriverMenu;
 function closeMainMenu(){ if(!gameStarted){$('menuStatus').textContent='Najpierw wybierz „Nowa gra” lub „Wczytaj grę”.';return;} $('mainMenu').style.display='none'; }
