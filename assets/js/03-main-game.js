@@ -5744,7 +5744,7 @@ COM.forEach(c=>{c.w=WK.find(w=>w.name===c.n);c.w.entry='away';
   try{
    const root=g.scene;root.updateMatrixWorld(true);
    const box=new THREE.Box3().setFromObject(root),sx=box.max.x-box.min.x,sz=box.max.z-box.min.z;
-   const longZ=sz>sx,k=3.9/Math.max(sx,sz);
+   const longZ=sz>sx,k=8.5/Math.max(sx,sz);
    const inner=new THREE.Group();inner.position.set(-(box.max.x+box.min.x)/2,-box.min.y,-(box.max.z+box.min.z)/2);inner.add(root);
    const body=new THREE.Group();body.add(inner);body.rotation.y=longZ?0:-Math.PI/2;body.scale.setScalar(k);body.position.y=.07;
    while(c.car.rig.children.length)c.car.rig.remove(c.car.rig.children[0]);
