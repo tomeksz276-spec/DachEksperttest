@@ -4376,10 +4376,12 @@ function brightenCarGLB(root){
   const fix=m=>{
    if(!m||!m.color)return m;
    const n=m.clone();
-   n.color.setRGB(Math.max(n.color.r,.48),Math.max(n.color.g,.48),Math.max(n.color.b,.48));
-   if(n.emissive){n.emissive.setRGB(.16,.16,.16);n.emissiveIntensity=Math.max(n.emissiveIntensity||0,.42);}
-   if('roughness' in n)n.roughness=Math.max(n.roughness||0,.48);
-   if('metalness' in n)n.metalness=Math.min(n.metalness||0,.32);
+   /* Podnieś bazowy kolor, ale nie usuwaj map tekstur ani przezroczystości. */
+   n.color.setRGB(Math.max(n.color.r,.72),Math.max(n.color.g,.72),Math.max(n.color.b,.72));
+   /* Emisja własna uniezależnia karoserię od słabego światła i cieni sceny. */
+   if(n.emissive){n.emissive.setRGB(.62,.62,.62);n.emissiveIntensity=1.15;}
+   if('roughness' in n)n.roughness=Math.max(n.roughness||0,.52);
+   if('metalness' in n)n.metalness=Math.min(n.metalness||0,.22);
    n.needsUpdate=true;return n;
   };
   o.material=Array.isArray(o.material)?o.material.map(fix):fix(o.material);
