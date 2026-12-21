@@ -1254,7 +1254,7 @@ b(.02,.12,.38,0xf2f2f2,-11.97,.45,z);b(.02,.12,.38,0xf2f2f2,-16.23,.56,z);
    Model: "2001 Peugeot 307 Pre-Facelift Version" by Cobalt Design (https://sketchfab.com/psadesign), CC BY 4.0,
    https://sketchfab.com/3d-models/2001-peugeot-307-pre-facelift-version-2cdd6564cfb3457a8057f1938d20cf56
    Wersja odchudzona: tylko trojkaty, bez tekstur/linii krawedzi, sceny scalone w klasy materialow (cls_*). */
-(function(){const z=8.3,X0=-14.1,LEN=4.2;
+(function(){const z=8.3,X0=-14.1,LEN=4.4;
 if(!THREE.GLTFLoader){legacyPeugeot();return}
 ghParseGLB('peugeot_307.glb',gltf=>{try{
  const root=gltf.scene;root.updateMatrixWorld(true);
