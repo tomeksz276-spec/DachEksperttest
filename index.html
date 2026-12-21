@@ -41,7 +41,7 @@
 
 
 <style id="deGtaLoadingStyles">
-#deGtaLoading{position:fixed;inset:0;z-index:1000000;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#1b3850 0%,#0b1c2b 48%,#050b12 100%);color:#fff;font-family:Arial,sans-serif;transition:opacity .65s ease}
+#deGtaLoading{position:fixed;inset:0;z-index:1000000;display:none;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#1b3850 0%,#0b1c2b 48%,#050b12 100%);color:#fff;font-family:Arial,sans-serif;transition:opacity .65s ease}
 #deGtaLoading:before{content:"";position:absolute;inset:0;background:linear-gradient(155deg,transparent 0 25%,#07111d 25.2% 26%,transparent 26.2%),repeating-linear-gradient(90deg,transparent 0 11%,#8ca9bd0b 11.1% 11.3%),radial-gradient(ellipse at 50% 100%,#e6a51a25,transparent 45%)}
 #deGtaLoading:after{content:"";position:absolute;left:-5%;right:-5%;bottom:-10%;height:42%;background:repeating-linear-gradient(0deg,#9aa9b41c 0 2px,transparent 2px 48px),linear-gradient(90deg,#0a1724,#172b3b 50%,#0a1724);transform:perspective(500px) rotateX(12deg);border-top:2px solid #dca72d66}
 #deGtaLoading .de-load-panel{position:relative;z-index:2;width:min(720px,88vw);padding:clamp(24px,4vw,48px);text-align:center;background:linear-gradient(145deg,#07131eeF,#142a3beF);border:1px solid #e6ad3b88;border-radius:12px;box-shadow:0 24px 90px #000b,inset 0 0 40px #4ba9d51a}
@@ -60,7 +60,7 @@
 #deGtaLoading .de-load-dots{display:flex;justify-content:center;gap:7px;margin-top:20px}
 #deGtaLoading .de-load-dots i{width:7px;height:7px;background:#e6ad3b;border-radius:50%;animation:deLoadPulse 1s infinite ease-in-out}
 #deGtaLoading .de-load-dots i:nth-child(2){animation-delay:.15s}#deGtaLoading .de-load-dots i:nth-child(3){animation-delay:.3s}
-#deGtaLoading.de-load-done{opacity:0;pointer-events:none}
+#deGtaLoading.de-load-active{display:flex}#deGtaLoading.de-load-done{opacity:0;pointer-events:none}
 #deGtaLoading.deGtaLoadingTipsOff .de-load-tip{display:none}
 @keyframes deLoadPulse{0%,80%,100%{opacity:.2;transform:scale(.7)}40%{opacity:1;transform:scale(1.2)}}
 @media(max-width:600px){#deGtaLoading .de-load-panel{padding:24px 18px}#deGtaLoading .de-load-mark{width:60px;height:60px;font-size:30px}}
