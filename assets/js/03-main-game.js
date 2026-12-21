@@ -5746,7 +5746,7 @@ COM.forEach(c=>{c.w=WK.find(w=>w.name===c.n);c.w.entry='away';
    const box=new THREE.Box3().setFromObject(root),sx=box.max.x-box.min.x,sz=box.max.z-box.min.z;
    const longZ=sz>sx,k=3.9/Math.max(sx,sz);
    const inner=new THREE.Group();inner.position.set(-(box.max.x+box.min.x)/2,-box.min.y,-(box.max.z+box.min.z)/2);inner.add(root);
-   const body=new THREE.Group();body.add(inner);body.rotation.y=longZ?Math.PI/2:0;body.scale.setScalar(k);body.position.y=.07;
+   const body=new THREE.Group();body.add(inner);body.rotation.y=longZ?0:-Math.PI/2;body.scale.setScalar(k);body.position.y=.07;
    while(c.car.rig.children.length)c.car.rig.remove(c.car.rig.children[0]);
    c.car.rig.add(body);
   }catch(e){console.warn('Suzuki Grzegorza:',e)}
