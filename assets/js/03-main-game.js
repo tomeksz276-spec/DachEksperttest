@@ -4404,7 +4404,7 @@ function parkRepoModel(file,x,z,len){
    const box=new THREE.Box3().setFromObject(root),sx=box.max.x-box.min.x,sz=box.max.z-box.min.z;
    const longZ=sz>sx,modelLen=Math.max(sx,sz),k=len/modelLen;
    const inner=new THREE.Group();inner.position.set(-(box.max.x+box.min.x)/2,-box.min.y,-(box.max.z+box.min.z)/2);inner.add(root);
-   const body=new THREE.Group();body.add(inner);body.rotation.y=longZ?Math.PI/2:0;body.scale.setScalar(k);rig.add(body);
+   const body=new THREE.Group();body.add(inner);body.rotation.y=longZ?0:Math.PI/2;body.scale.setScalar(k);rig.add(body);
   }catch(e){console.warn('Parking GLB:',file,e)}
  }).catch(e=>console.warn('Parking GLB:',file,e));
 }
