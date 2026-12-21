@@ -4369,6 +4369,23 @@ pln(.5,.5,TL(128,128,g=>{g.fillStyle='#fff';g.beginPath();g.arc(64,64,62,0,7);g.
 /* --- parking przy betonowym płocie firmy z autobusami: bez malowanych linii, dwa ciemne auta (Golf, Opel) zaparkowane
    TYŁEM do płotu (prostopadle, przodem na zachód). Miejsca jest ok. 3,6 m między płotem a pasem busa/TIR-a (x≈-8,6…-9,3),
    więc auta są krótsze (3,6 m) – przód może minimalnie wchodzić na skraj pasa. --- */
+/* Korekta materiałów modeli aut GLB: zachowuje mapy/tekstury, ale rozjaśnia zbyt ciemne materiały. */
+function brightenCarGLB(root){
+ root.traverse(o=>{
+  if(!o.isMesh||!o.material)return;
+  const fix=m=>{
+   if(!m||!m.color)return m;
+   const n=m.clone();
+   n.color.setRGB(Math.max(n.color.r,.48),Math.max(n.color.g,.48),Math.max(n.color.b,.48));
+   if(n.emissive){n.emissive.setRGB(.16,.16,.16);n.emissiveIntensity=Math.max(n.emissiveIntensity||0,.42);}
+   if('roughness' in n)n.roughness=Math.max(n.roughness||0,.48);
+   if('metalness' in n)n.metalness=Math.min(n.metalness||0,.32);
+   n.needsUpdate=true;return n;
+  };
+  o.material=Array.isArray(o.material)?o.material.map(fix):fix(o.material);
+  o.castShadow=true;o.receiveShadow=true;
+ });
+}
 /* Dwa auta przy betonowym płocie – rzeczywiste modele GLB z folderu parking. */
 function parkRepoModel(file,x,z,len){
  const rig=new THREE.Group();rig.position.set(x,.07,z);rig.rotation.y=Math.PI;scene.add(rig);
@@ -4377,7 +4394,7 @@ function parkRepoModel(file,x,z,len){
  window.ghLoadGLBRaw('parking',file).then(g=>{
   if(!g||!g.scene)return;
   try{
-   const root=g.scene;root.updateMatrixWorld(true);
+   const root=g.scene;brightenCarGLB(root);root.updateMatrixWorld(true);
    const box=new THREE.Box3().setFromObject(root),sx=box.max.x-box.min.x,sz=box.max.z-box.min.z;
    const longZ=sz>sx,modelLen=Math.max(sx,sz),k=len/modelLen;
    const inner=new THREE.Group();inner.position.set(-(box.max.x+box.min.x)/2,-box.min.y,-(box.max.z+box.min.z)/2);inner.add(root);
@@ -5726,7 +5743,7 @@ COM.forEach(c=>{c.w=WK.find(w=>w.name===c.n);c.w.entry='away';
  window.ghLoadGLBRaw('gauto','suzuki_sx4_sportback.glb').then(g=>{
   if(!g||!g.scene)return;
   try{
-   const root=g.scene;root.updateMatrixWorld(true);
+   const root=g.scene;brightenCarGLB(root);root.updateMatrixWorld(true);
    const box=new THREE.Box3().setFromObject(root),sx=box.max.x-box.min.x,sz=box.max.z-box.min.z;
    const longZ=sz>sx,k=3.9/Math.max(sx,sz);
    const inner=new THREE.Group();inner.position.set(-(box.max.x+box.min.x)/2,-box.min.y,-(box.max.z+box.min.z)/2);inner.add(root);
