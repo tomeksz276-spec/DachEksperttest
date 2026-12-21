@@ -4391,7 +4391,7 @@ pln(.5,.5,TL(128,128,g=>{g.fillStyle='#fff';g.beginPath();g.arc(64,64,62,0,7);g.
 /* Korekta materiałów modeli aut GLB: zachowuje mapy/tekstury, ale rozjaśnia zbyt ciemne materiały. */
 /* Dwa auta przy betonowym płocie – rzeczywiste modele GLB z folderu parking. */
 function parkRepoModel(file,x,z,len){
- const rig=new THREE.Group();rig.position.set(x,.07,z);rig.rotation.y=Math.PI;scene.add(rig);
+ const rig=new THREE.Group();rig.position.set(x,.07,z);rig.rotation.y=0;scene.add(rig);
  (window.__DYN=window.__DYN||[]).push(rig);
  BL.push([x-len/2+.1,x+len/2-.1,z-.9,z+.9]);
  window.ghLoadGLBRaw('parking',file).then(g=>{
