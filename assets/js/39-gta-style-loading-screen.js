@@ -44,8 +44,9 @@
     if(status)status.textContent="Ładowanie świata gry...";
     const started=Date.now(),minimumMs=12000;
     let completed=0,total=0,shown=3;
-    const pending=(window.__DE_PENDING_GLB||[]).length;
-    const ghCount=(window.GH_LISTS?((window.GH_LISTS.dostawcy.length?1:0)+(window.GH_LISTS.klient_auto.length?1:0)):0);
+    const pending=Array.isArray(window.__DE_PENDING_GLB)?window.__DE_PENDING_GLB.length:0;
+    const lists=window.GH_LISTS||{};
+    const ghCount=(Array.isArray(lists.dostawcy)&&lists.dostawcy.length?1:0)+(Array.isArray(lists.klient_auto)&&lists.klient_auto.length?1:0);
     total=pending+ghCount;
     const tick=setInterval(()=>{
       const elapsed=Math.min(1,(Date.now()-started)/minimumMs);
