@@ -2033,15 +2033,23 @@ function newVan(){
    /* Skala aut klientow: osobowe 3.9-4.8 m, SUV/pick-up ok. 4.7-5.9 m,
       dostawcze 4.3-5.8 m, ciezsze ciezarowe do ok. 6.2 m. */
    var file=String(selected||"").toLowerCase();
-   var targetLen=4.55,targetHeight=1.65,targetWidth=1.9;
-   if(/fiesta|volkswagen_gol|gol_2000/.test(file)){targetLen=4.0;targetHeight=1.55;targetWidth=1.75}
-   else if(/nissan_leopard|bmw_m3|ford_focus|mondeo/.test(file)){targetLen=4.55;targetHeight=1.55;targetWidth=1.85}
-   else if(/mercedes.*g.?class|g_class/.test(file)){targetLen=4.75;targetHeight=2.0;targetWidth=2.05}
-   else if(/ram_1500/.test(file)){targetLen=5.9;targetHeight=2.0;targetWidth=2.15}
-   else if(/transit_courier/.test(file)){targetLen=4.35;targetHeight=1.95;targetWidth=1.9}
-   else if(/transit_connect/.test(file)){targetLen=4.9;targetHeight=2.0;targetWidth=1.95}
-   else if(/ford_transit|express|savana/.test(file)){targetLen=5.65;targetHeight=2.5;targetWidth=2.1}
-   else if(/hino_dutro|jumbo_truck/.test(file)){targetLen=6.2;targetHeight=2.8;targetWidth=2.35}
+   /* Docelowe wymiary kazdego auta klienta (metry), dobrane do rzeczywistych klas pojazdow. */
+   var targetLen=4.5,targetHeight=1.7,targetWidth=1.85;
+   if(/1986_nissan_leopard/.test(file)){targetLen=4.75;targetHeight=1.42;targetWidth=1.78}
+   else if(/1989_ford_fiesta|2009_ford_fiesta/.test(file)){targetLen=3.95;targetHeight=1.48;targetWidth=1.72}
+   else if(/1999_bmw_m3/.test(file)){targetLen=4.45;targetHeight=1.38;targetWidth=1.78}
+   else if(/1999_volkswagen_gol/.test(file)){targetLen=3.9;targetHeight=1.42;targetWidth=1.68}
+   else if(/2003_chevrolet_express_3500/.test(file)){targetLen=6.0;targetHeight=2.55;targetWidth=2.05}
+   else if(/2003_chevrolet_express_gmc_savana/.test(file)){targetLen=5.75;targetHeight=2.45;targetWidth=2.05}
+   else if(/2009_ford_focus/.test(file)){targetLen=4.35;targetHeight=1.5;targetWidth=1.82}
+   else if(/2020_mercedes-benz_g-class/.test(file)){targetLen=4.75;targetHeight=1.98;targetWidth=1.95}
+   else if(/2021_ram_1500/.test(file)){targetLen=5.9;targetHeight=1.95;targetWidth=2.05}
+   else if(/2025_ford_transit_courier/.test(file)){targetLen=4.35;targetHeight=1.9;targetWidth=1.85}
+   else if(/ford_transit_connect_lwb/.test(file)){targetLen=4.8;targetHeight=1.95;targetWidth=1.9}
+   else if(/ford_transit_l2h2/.test(file)){targetLen=5.55;targetHeight=2.55;targetWidth=2.05}
+   else if(/ford_mondeo_2006/.test(file)){targetLen=4.8;targetHeight=1.5;targetWidth=1.82}
+   else if(/hino_dutro/.test(file)){targetLen=5.8;targetHeight=2.65;targetWidth=2.15}
+   else if(/chevrolet_jumbo_truck/.test(file)){targetLen=6.2;targetHeight=2.8;targetWidth=2.3}
    var bb=new THREE.Box3().setFromObject(sc);
    var size=bb.getSize(new THREE.Vector3());
    /* Ujednolicenie osi: dluzszy wymiar ustawiamy wzdluz kierunku jazdy. */
