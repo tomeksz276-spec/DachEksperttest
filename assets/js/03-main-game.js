@@ -1123,7 +1123,25 @@ shift(m2,16);
 [6.8,9.8,12.8,15.8].forEach(z=>b(5.6,.012,.1,0xf4f4f4,-14.1,.145,z));
 /* modele samochodow GLB pobierane z GitHuba (repo DachEksperttest, folder samochody/) */
 const GH_RAW='https://raw.githubusercontent.com/tomeksz276-spec/DachEksperttest/main/samochody/';
-function ghParseGLB(file,cb,err){fetch(GH_RAW+file).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.arrayBuffer()}).then(buf=>new THREE.GLTFLoader().parse(buf,'',cb,err)).catch(e=>{console.error(e);if(err)err(e)})}
+/* Modele aut na parkingu czekaja do potwierdzenia personalizacji. */
+window.__DE_PENDING_GLB=window.__DE_PENDING_GLB||[];
+window.__DE_WORLD_LOAD_ALLOWED=false;
+window.__DE_LOAD_WORLD_MODELS=async function(onProgress){
+  window.__DE_WORLD_LOAD_ALLOWED=true;
+  const queue=window.__DE_PENDING_GLB.splice(0);
+  let done=0;
+  await Promise.all(queue.map(task=>task().then(()=>{done++;if(onProgress)onProgress(done,queue.length)})));
+  return {done:done,total:queue.length};
+};
+function ghParseGLB(file,cb,err){
+ const task=()=>new Promise(resolve=>{
+  fetch(GH_RAW+file).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.arrayBuffer()})
+   .then(buf=>new Promise((res,rej)=>new THREE.GLTFLoader().parse(buf,'',gltf=>{try{cb(gltf);res(true)}catch(e){rej(e)}},rej)))
+   .then(resolve).catch(e=>{console.error('Model parkingowy '+file,e);if(err){try{err(e)}catch(ex){console.warn(ex)}}resolve(false)});
+ });
+ if(!window.__DE_WORLD_LOAD_ALLOWED){window.__DE_PENDING_GLB.push(task);return;}
+ return task();
+}
 /* Volkswagen Touran 2010 - srodkowe miejsce parkingu (z=11.3), przod w kierunku +x; model GLB z GitHuba */
 (function(){const z=11.3,X0=-14.1,LEN=4.4;
 if(!THREE.GLTFLoader){console.error('Brak modelu Touran');return}
@@ -2459,7 +2477,14 @@ window.beginNewGameFlow=()=>{ $('mainMenu').style.display='none';$('customMenu')
 window.openCustomizeMenu=()=>{ $('driverMenu').style.display='none';$('customMenu').style.display='block';$('customName').textContent='Wybrana postać: '+CHARS[playerChar].n+' — ustaw wygląd i ubranie robocze.';setPlayerChar(playerChar);};
 window.backToCharacterSelect=()=>{ $('customMenu').style.display='none';$('driverMenu').style.display='block';};
 window.customizeColor=(part,color)=>{const c=CHARS[playerChar];if(!c)return;c[part]=color;setPlayerChar(playerChar);};
-window.finishNewGame=()=>{ $('customMenu').style.display='none';$('driverMenu').style.display='none';$('mainMenu').style.display='none';gameStarted=true;document.body.classList.add('started');menuInGame(true);setPlayerChar(playerChar);toast('Gotowe! Rozpoczynasz pracę w hurtowni dekarskiej.');};
+window.finishNewGame=()=>{
+ $('customMenu').style.display='none';$('driverMenu').style.display='none';$('mainMenu').style.display='none';
+ gameStarted=true;document.body.classList.add('started');menuInGame(true);setPlayerChar(playerChar);
+ if(window.DE_START_GAME_LOADING){
+  window.DE_START_GAME_LOADING().then(()=>toast('Gotowe! Pojazdy są już wczytane. Rozpoczynasz pracę w hurtowni dekarskiej.'))
+   .catch(e=>{console.warn('Ładowanie świata:',e);toast('Rozpoczynasz pracę w hurtowni dekarskiej.')});
+ }else toast('Gotowe! Rozpoczynasz pracę w hurtowni dekarskiej.');
+};
 window.chooseDriver=i=>setDriver(i);window.startWithDriver=()=>{ $('driverMenu').style.display='none'; if(gameStarted){$('mainMenu').style.display='none';toast('Twoja postać: '+CHARS[playerChar].n+(CHARS[playerChar].d>=0?' (pracownik)':' (na pieszo)'));}else{$('mainMenu').style.display='block';$('menuStatus').textContent='Postać wybrana: '+CHARS[playerChar].n+'. Kliknij „Nowa gra”, aby rozpocząć.';} setPlayerChar(playerChar);};setDriver(5);$('driverBtn').onclick=openDriverMenu;
 function closeMainMenu(){ if(!gameStarted){$('menuStatus').textContent='Najpierw wybierz „Nowa gra” lub „Wczytaj grę”.';return;} $('mainMenu').style.display='none'; }
 function menuInGame(on){$('saveBtn').style.display=on?'':'none';$('backBtn').style.display=on?'':'none'}
