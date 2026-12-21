@@ -4443,11 +4443,10 @@ function parkRepoModel(file,x,z,len){
   }catch(e){console.warn('Parking GLB:',file,e)}
  }).catch(e=>console.warn('Parking GLB:',file,e));
 }
-/* Samochody ustawione w jednym rzędzie równolegle do Opla Szymona.
-   Opel: x=-6.2, z=48.7, kierunek rig.rotation.y=Math.PI.
-   Zachowujemy tę samą oś X i ten sam kierunek; zwiększamy odstępy, aby auta się nie stykały. */
-parkRepoModel('audi_a4_b8.glb',-6.2,53.0,3.6);
-parkRepoModel('volvo_v60_polestar_2013.glb',-6.2,57.3,3.6);
+/* Samochody ustawione ciasniej w jednym rzędzie przy Oplu Szymona.
+   Zmniejszone przerwy miedzy autami, pozostawiony bezpieczny luz na obrys nadwozia. */
+parkRepoModel('audi_a4_b8.glb',-6.2,52.1,3.6);
+parkRepoModel('volvo_v60_polestar_2013.glb',-6.2,55.0,3.6);
 /* --- 2 auta we wnęce między biurem a budynkiem sto (za siatkowym płotem, przodem na zachód; drzewa z tego miejsca usunięte) --- */
 window.__mkCar=mkCar;/* te dwa auta przyjeżdżają teraz rano – patrz DOJAZDY */
 
