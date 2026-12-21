@@ -4,12 +4,18 @@
   const BRANCH="main";
   const BASE="https://raw.githubusercontent.com/"+REPO+"/"+BRANCH+"/";
   const API="https://api.github.com/repos/"+REPO+"/contents/";
+  async function fetchModelBuffer(path){
+    const urls=[BASE+path,"https://cdn.jsdelivr.net/gh/"+REPO+"@main/"+path];
+    let last;
+    for(const url of urls){try{const r=await fetch(url+"?v=20261221b");if(!r.ok)throw new Error("HTTP "+r.status+" "+url);return await r.arrayBuffer()}catch(e){last=e;}}
+    throw last||new Error("Nie udalo sie pobrac "+path);
+  }
   window.GH_LISTS={klient_auto:[],dostawcy:[],klienci:[],pracownicy:[],sztaplarka:[]};
   window.GH_LOADED={klient_auto:{},dostawcy:{},klienci:{},pracownicy:{},sztaplarka:{}};
   window.GH_READY=false;
   async function fetchList(folder){try{const r=await fetch(API+folder+"?ref="+BRANCH,{headers:{"Accept":"application/vnd.github.v3+json"}});if(!r.ok)return[];const data=await r.json();return data.filter(f=>f.name.toLowerCase().endsWith(".glb")).map(f=>f.name);}catch(e){console.warn("GH list error",folder,e);return[];}}
-  window.ghLoadGLB=async function(folder,name){if(window.GH_LOADED[folder]&&window.GH_LOADED[folder][name])return window.GH_LOADED[folder][name];try{const r=await fetch(BASE+folder+"/"+encodeURIComponent(name));if(!r.ok)throw new Error(r.status);const buf=await r.arrayBuffer();return new Promise((res,rej)=>{new THREE.GLTFLoader().parse(buf,"",g=>{const b=new THREE.Box3().setFromObject(g.scene);const entry={scene:g.scene,len:b.max.z-b.min.z,height:b.max.y-b.min.y,cx:(b.max.x+b.min.x)/2,cz:(b.max.z+b.min.z)/2,miny:b.min.y,animations:g.animations||[]};window.GH_LOADED[folder][name]=entry;console.log("GLB ["+folder+"/"+name+"] animacje ("+g.animations.length+"):",g.animations.map(function(a){return a.name}));res(entry);},rej);});}catch(e){console.warn("GH load error",folder,name,e);return null;}};
-  window.ghLoadGLBRaw=async function(folder,name){try{const r=await fetch(BASE+folder+"/"+encodeURIComponent(name));if(!r.ok)throw new Error(r.status);const buf=await r.arrayBuffer();return await new Promise((res,rej)=>{new THREE.GLTFLoader().parse(buf,"",g=>res(g),rej);});}catch(e){console.warn("GH raw load error",folder,name,e);return null;}};
+  window.ghLoadGLB=async function(folder,name){if(window.GH_LOADED[folder]&&window.GH_LOADED[folder][name])return window.GH_LOADED[folder][name];try{const buf=await fetchModelBuffer(folder+"/"+encodeURIComponent(name));return new Promise((res,rej)=>{new THREE.GLTFLoader().parse(buf,"",g=>{const b=new THREE.Box3().setFromObject(g.scene);const entry={scene:g.scene,len:b.max.z-b.min.z,height:b.max.y-b.min.y,cx:(b.max.x+b.min.x)/2,cz:(b.max.z+b.min.z)/2,miny:b.min.y,animations:g.animations||[]};window.GH_LOADED[folder][name]=entry;console.log("GLB ["+folder+"/"+name+"] animacje ("+g.animations.length+"):",g.animations.map(function(a){return a.name}));res(entry);},rej);});}catch(e){console.warn("GH load error",folder,name,e);return null;}};
+  window.ghLoadGLBRaw=async function(folder,name){try{const buf=await fetchModelBuffer(folder+"/"+encodeURIComponent(name));return await new Promise((res,rej)=>{new THREE.GLTFLoader().parse(buf,"",g=>res(g),rej);});}catch(e){console.warn("GH raw load error",folder,name,e);return null;}};
   window.ghRandom=function(folder){const list=window.GH_LISTS[folder];if(!list||!list.length)return null;return list[Math.floor(Math.random()*list.length)];};
 window.__NPC_MIXERS=new Map();
 window.__ANIM=window.__ANIM||[];
@@ -77,8 +83,7 @@ window.npcRemoveMixer=function(group){if(group&&group.uuid)window.__NPC_MIXERS.d
   window.ghLoadRandom=function(folder){const name=window.ghRandom(folder);if(!name)return Promise.resolve(null);return window.ghLoadGLB(folder,name);};
   window.__GH_DELIVERY_GRP=null;
   window.GH_BOOT_PROGRESS=5;
-  /* Na ekranie wyboru i personalizacji pobieramy tylko listy. Modele pojazdów
-     są pobierane dopiero na ekranie ładowania po zatwierdzeniu postaci. */
+  /* Listy modeli pobierane na starcie; kazdy model jest pobierany na zadanie gry, bez ekranu ladowania. */
   window.GH_BOOT_READY=Promise.all([fetchList("klient_auto"),fetchList("dostawcy"),fetchList("klienci"),fetchList("pracownicy")]).then(([ka,d,kl,pr])=>{
     window.GH_LISTS.klient_auto=ka;window.GH_LISTS.dostawcy=d;window.GH_LISTS.klienci=kl;
     window.GH_READY=true;window.GH_BOOT_PROGRESS=15;
