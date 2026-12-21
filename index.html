@@ -91,7 +91,7 @@
 <div class="customGroup"><b>Kolor włosów</b><div class="swatches"><button class="swatch" style="background:#17120e" onclick="customizeColor('hair',0x17120e)"></button><button class="swatch" style="background:#5b3925" onclick="customizeColor('hair',0x5b3925)"></button><button class="swatch" style="background:#aaa29a" onclick="customizeColor('hair',0xaaa29a)"></button></div></div>
 <div class="customGroup"><b>Odcień skóry</b><div class="swatches"><button class="swatch" style="background:#f0c6a0" onclick="customizeColor('skin',0xf0c6a0)"></button><button class="swatch" style="background:#d9a783" onclick="customizeColor('skin',0xd9a783)"></button><button class="swatch" style="background:#b97855" onclick="customizeColor('skin',0xb97855)"></button></div></div>
 </div></section>
-<aside class="nm-panel nm-right"><div class="nm-info"></div><button class="nm-red" onclick="finishNewGame()">Zatwierdź i rozpocznij pracę →</button><button onclick="backToCharacterSelect()">← Wróć do wyboru</button></aside></div>
+<aside class="nm-panel nm-right"><div class="nm-info"></div><button class="nm-red" onclick="DE_finishNewGameWithLoading()">Zatwierdź i rozpocznij pracę →</button><button onclick="backToCharacterSelect()">← Wróć do wyboru</button></aside></div>
 <div id="bend" class="ov"></div><div id="help" class="ov"></div><div id="over" class="ov"></div>
 <div id="setMenu" class="ov" style="display:none"><div class="deSettingsHead"><span class="deSettingsIcon">⚙</span><h2>USTAWIENIA GRY</h2></div>
 <div class="deSettingsTabs" role="tablist" aria-label="Kategorie ustawień">
@@ -343,7 +343,7 @@
 <link href="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/fonts/fonts.css" rel="stylesheet"><script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/22-script-34.js"></script>
 <script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/23-dx-profiler.js"></script>
 <script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/39-gta-style-loading-screen.js?v=20261221g"></script>
-</body>
+
 
 
 <script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/24-dachekspert-audio-settings.js"></script>
@@ -357,7 +357,7 @@
 <script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/26-final-missions-visibility-fix-script.js"></script>
 
 
-</html>
+
 
 
 <!-- Uniwersalna rozmowa z pracownikami: przycisk pojawia się w pobliżu postaci -->
@@ -474,22 +474,45 @@
 
 <script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/37-dachekspert-hd-main-and-pause-menu-v1-js.js"></script>
 <script src="assets/js/38-dachekspert-ac-gta-inventory-and-hand.js?v=20261218"></script>
-<!-- DachEkspert: finalny hak startu gry po zatwierdzeniu personalizacji -->
+
+
 <script>
-(function(){
-  if(window.__DE_FINAL_START_HOOK__)return;
-  window.__DE_FINAL_START_HOOK__=true;
-  var previous=window.finishNewGame;
-  window.finishNewGame=function(){
-    if(typeof previous==="function")previous.apply(this,arguments);
-    window.DE_ALLOW_POST_CUSTOM_LOAD=true;
-    if(typeof window.DE_START_GAME_LOADING==="function"){
-      window.DE_START_GAME_LOADING().then(function(){
-        if(typeof window.toast==="function")window.toast("Gotowe! Rozpoczynasz pracę w hurtowni dekarskiej.");
-      }).catch(function(e){console.error("DachEkspert loading:",e);});
-    }else{
-      console.error("DachEkspert: brak DE_START_GAME_LOADING — skrypt 39 nie został załadowany.");
+/* DachEkspert: jedyny punkt startu ładowania — wywoływany przyciskiem po personalizacji. */
+window.DE_finishNewGameWithLoading = async function(){
+  if(window.__DE_LOADING_LAUNCHING) return;
+  window.__DE_LOADING_LAUNCHING = true;
+  const root = document.getElementById("deGtaLoading");
+  try {
+    if(typeof window.finishNewGame === "function") window.finishNewGame();
+    else console.error("DachEkspert: brak funkcji finishNewGame.");
+  } catch(e) { console.error("DachEkspert: błąd startu gry", e); }
+  try {
+    if(typeof window.DE_START_GAME_LOADING === "function") {
+      await window.DE_START_GAME_LOADING();
+    } else if(root) {
+      root.classList.remove("de-load-done");
+      root.style.setProperty("display","flex","important");
+      root.classList.add("de-load-active");
+      await new Promise(resolve=>setTimeout(resolve,12000));
+      root.classList.add("de-load-done");
+      await new Promise(resolve=>setTimeout(resolve,700));
+      root.classList.remove("de-load-active");
+      root.style.display="none";
     }
-  };
-})();
+    if(typeof window.toast==="function") window.toast("Gotowe! Rozpoczynasz pracę w hurtowni dekarskiej.");
+  } catch(e) {
+    console.error("DachEkspert: błąd ekranu ładowania", e);
+    if(root) {
+      root.classList.remove("de-load-done");
+      root.style.setProperty("display","flex","important");
+      root.classList.add("de-load-active");
+      await new Promise(resolve=>setTimeout(resolve,12000));
+      root.classList.add("de-load-done");
+      await new Promise(resolve=>setTimeout(resolve,700));
+      root.classList.remove("de-load-active");
+      root.style.display="none";
+    }
+  } finally { window.__DE_LOADING_LAUNCHING = false; }
+};
 </script>
+</body></html>
