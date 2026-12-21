@@ -1123,24 +1123,25 @@ shift(m2,16);
 [6.8,9.8,12.8,15.8].forEach(z=>b(5.6,.012,.1,0xf4f4f4,-14.1,.145,z));
 /* modele samochodow GLB pobierane z GitHuba (repo DachEksperttest, folder samochody/) */
 const GH_RAW='https://raw.githubusercontent.com/tomeksz276-spec/DachEksperttest/main/samochody/';
-/* Modele aut na parkingu czekaja do potwierdzenia personalizacji. */
-window.__DE_PENDING_GLB=window.__DE_PENDING_GLB||[];
-window.__DE_WORLD_LOAD_ALLOWED=true;
-window.__DE_LOAD_WORLD_MODELS=async function(onProgress){
-  window.__DE_WORLD_LOAD_ALLOWED=true;
-  const queue=window.__DE_PENDING_GLB.splice(0);
-  let done=0;
-  await Promise.all(queue.map(task=>task().then(()=>{done++;if(onProgress)onProgress(done,queue.length)})));
-  return {done:done,total:queue.length};
-};
+/* Modele samochodow pobieramy od razu po uruchomieniu sceny. Bez kolejki i bez zaleznosci od ekranu ladowania. */
+async function fetchParkingGLB(file){
+ const urls=[
+  GH_RAW+file,
+  'https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/samochody/'+encodeURIComponent(file)
+ ];
+ let last;
+ for(const url of urls){
+  for(let attempt=0;attempt<2;attempt++){
+   try{const r=await fetch(url+(url.includes('?')?'&':'?')+'v=20261221b');if(!r.ok)throw new Error('HTTP '+r.status+' '+url);return await r.arrayBuffer()}
+   catch(e){last=e;await new Promise(resolve=>setTimeout(resolve,350*(attempt+1)))}
+  }
+ }
+ throw last||new Error('Nie udalo sie pobrac '+file);
+}
 function ghParseGLB(file,cb,err){
- const task=()=>new Promise(resolve=>{
-  fetch(GH_RAW+file).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.arrayBuffer()})
-   .then(buf=>new Promise((res,rej)=>new THREE.GLTFLoader().parse(buf,'',gltf=>{try{cb(gltf);res(true)}catch(e){rej(e)}},rej)))
-   .then(resolve).catch(e=>{console.error('Model parkingowy '+file,e);if(err){try{err(e)}catch(ex){console.warn(ex)}}resolve(false)});
- });
- if(!window.__DE_WORLD_LOAD_ALLOWED){window.__DE_PENDING_GLB.push(task);return;}
- return task();
+ return fetchParkingGLB(file)
+  .then(buf=>new Promise((resolve,reject)=>new THREE.GLTFLoader().parse(buf,'',gltf=>{try{cb(gltf);resolve(true)}catch(e){reject(e)}},reject)))
+  .catch(e=>{console.error('Model parkingowy '+file,e);if(err){try{err(e)}catch(ex){console.warn(ex)}}return false});
 }
 /* Volkswagen Touran 2010 - srodkowe miejsce parkingu (z=11.3), przod w kierunku +x; model GLB z GitHuba */
 (function(){const z=11.3,X0=-14.1,LEN=4.4;
