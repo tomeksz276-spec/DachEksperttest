@@ -40,7 +40,33 @@
 
 
 
+<style id="deGtaLoadingStyles">
+#deGtaLoading{position:fixed;inset:0;z-index:1000000;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#1b3850 0%,#0b1c2b 48%,#050b12 100%);color:#fff;font-family:Arial,sans-serif;transition:opacity .65s ease}
+#deGtaLoading:before{content:"";position:absolute;inset:0;background:linear-gradient(155deg,transparent 0 25%,#07111d 25.2% 26%,transparent 26.2%),repeating-linear-gradient(90deg,transparent 0 11%,#8ca9bd0b 11.1% 11.3%),radial-gradient(ellipse at 50% 100%,#e6a51a25,transparent 45%)}
+#deGtaLoading:after{content:"";position:absolute;left:-5%;right:-5%;bottom:-10%;height:42%;background:repeating-linear-gradient(0deg,#9aa9b41c 0 2px,transparent 2px 48px),linear-gradient(90deg,#0a1724,#172b3b 50%,#0a1724);transform:perspective(500px) rotateX(12deg);border-top:2px solid #dca72d66}
+#deGtaLoading .de-load-panel{position:relative;z-index:2;width:min(720px,88vw);padding:clamp(24px,4vw,48px);text-align:center;background:linear-gradient(145deg,#07131eeF,#142a3beF);border:1px solid #e6ad3b88;border-radius:12px;box-shadow:0 24px 90px #000b,inset 0 0 40px #4ba9d51a}
+#deGtaLoading .de-load-mark{display:inline-flex;align-items:center;justify-content:center;width:76px;height:76px;margin-bottom:12px;border:3px solid #e6ad3b;border-radius:18px;background:linear-gradient(145deg,#263f52,#09131e);color:#f4bd3e;font-size:38px;font-weight:900;box-shadow:0 0 30px #e6ad3b30}
+#deGtaLoading .de-load-brand{font-size:clamp(32px,6vw,58px);font-weight:1000;letter-spacing:-.05em;text-transform:uppercase;text-shadow:0 4px 0 #000}
+#deGtaLoading .de-load-brand span{color:#f2b72e}
+#deGtaLoading .de-load-sub{margin-top:8px;color:#a9c5d5;font-size:12px;letter-spacing:.25em;text-transform:uppercase}
+#deGtaLoading .de-load-rule{height:2px;margin:25px 0;background:linear-gradient(90deg,transparent,#e6ad3b,transparent)}
+#deGtaLoading .de-load-status{font-size:14px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;margin-bottom:14px}
+#deGtaLoading .de-load-track{height:14px;border:1px solid #d3a64a;background:#030a11;border-radius:10px;padding:2px;overflow:hidden}
+#deGtaLoading .de-load-fill{height:100%;width:4%;border-radius:8px;background:linear-gradient(90deg,#d88a08,#ffd45b);transition:width .25s ease;box-shadow:0 0 15px #f4b52e}
+#deGtaLoading .de-load-bottom{display:flex;justify-content:space-between;margin-top:12px;color:#c5d5df;font-size:12px;font-weight:800;letter-spacing:.1em}
+#deGtaLoading .de-load-percent{color:#ffc849;font-size:18px;font-variant-numeric:tabular-nums}
+#deGtaLoading .de-load-tip{margin-top:24px;padding:13px 15px;border-left:3px solid #e6ad3b;background:#ffffff0b;text-align:left;color:#c6d4dd;font-size:13px;line-height:1.5}
+#deGtaLoading .de-load-tip b{display:block;color:#f4bd3e;margin-bottom:3px;text-transform:uppercase;letter-spacing:.08em}
+#deGtaLoading .de-load-dots{display:flex;justify-content:center;gap:7px;margin-top:20px}
+#deGtaLoading .de-load-dots i{width:7px;height:7px;background:#e6ad3b;border-radius:50%;animation:deLoadPulse 1s infinite ease-in-out}
+#deGtaLoading .de-load-dots i:nth-child(2){animation-delay:.15s}#deGtaLoading .de-load-dots i:nth-child(3){animation-delay:.3s}
+#deGtaLoading.de-load-done{opacity:0;pointer-events:none}
+#deGtaLoading.de-load-tip-off .de-load-tip{display:none}
+@keyframes deLoadPulse{0%,80%,100%{opacity:.2;transform:scale(.7)}40%{opacity:1;transform:scale(1.2)}}
+@media(max-width:600px){#deGtaLoading .de-load-panel{padding:24px 18px}#deGtaLoading .de-load-mark{width:60px;height:60px;font-size:30px}}
+</style>
 </head><body>
+<div id="deGtaLoading" role="status" aria-live="polite"><div class="de-load-panel"><div class="de-load-mark">DE</div><div class="de-load-brand">Dach<span>Ekspert</span></div><div class="de-load-sub">Symulator hurtowni dekarskiej</div><div class="de-load-rule"></div><div class="de-load-status">Ładowanie gry...</div><div class="de-load-track"><div class="de-load-fill"></div></div><div class="de-load-bottom"><span>PRZYGOTOWYWANIE ŚWIATA GRY</span><span class="de-load-percent">4%</span></div><div class="de-load-dots"><i></i><i></i><i></i></div><div class="de-load-tip"><b>💡 Wskazówka</b><span class="de-load-tip-text">Sprawdzaj zamówienie klienta przed rozpoczęciem kompletacji.</span></div></div></div>
 <div id="h1" class="p"></div><div id="h2" class="p"></div>
 <button id="sitBtn" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(200px + env(safe-area-inset-bottom,0px));z-index:20;padding:9px 16px;border:2px solid #fff;border-radius:10px;background:#2c8a3d;color:#fff;font-weight:800;font-size:15px">🪑 Usiądź (R)</button><button id="helpb">☰ Menu główne</button><button id="fullscreenBtn" type="button" aria-label="Włącz pełny ekran" title="Włącz pełny ekran">⛶ Pełny ekran</button><button id="driverBtn">👤 Operator</button><button id="viewBtn" type="button" aria-label="Widok postaci" title="Widok postaci (V)" style="position:fixed;left:16px;top:50%;transform:translateY(-50%);width:56px;height:56px;padding:0;border:2px solid #fff;border-radius:50%;background:linear-gradient(145deg,#477d4c,#244b2b);color:#fff;font-size:25px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 12px #000b;z-index:55">🎥</button><button id="exitForkBtn" style="display:none;position:fixed;right:8px;bottom:calc(250px + env(safe-area-inset-bottom,0px));z-index:45;padding:10px 13px;border:2px solid #fff;border-radius:10px;background:#b83222;color:#fff;font-weight:900;font-size:14px;box-shadow:0 3px 10px #0009">🚜 Zsiądź z wózka</button><div id="viewMenu" style="display:none;position:fixed;right:8px;top:calc(126px + env(safe-area-inset-top,0px));z-index:60;width:min(270px,78vw);max-height:68dvh;overflow:auto;padding:9px;background:rgba(15,25,34,.97);border:1px solid #9db5c7;border-radius:12px;box-shadow:0 8px 28px #0009;color:#fff;font:13px Arial,sans-serif;overscroll-behavior:contain"><b id="viewMenuTitle">Widoki postaci</b><div id="viewOptions" style="display:grid;grid-template-columns:1fr;gap:6px;margin-top:8px"></div></div>
 <button id="stockBtn" style="position:fixed;right:6px;top:calc(132px + env(safe-area-inset-top,0px));padding:7px 10px;border:1px solid #fff;border-radius:8px;background:#4a3a5a;color:#fff;font-weight:700">📦 Ukryj stan (T)</button>
@@ -83,6 +109,7 @@
 <label class="deAudioMute"><input id="audioMute" type="checkbox"> Wycisz wszystkie dźwięki</label>
 <div class="deAudioActions"><button type="button" id="audioTest">▶ Odtwórz dźwięk testowy</button><button type="button" id="audioDefaults">↺ Przywróć domyślne</button></div>
 <p class="deAudioHint">Ustawienia zapisują się automatycznie.</p></div><h2 style="margin:0 0 10px">⚙️ Ustawienia</h2>
+<label id="deLoadingTipsSetting" style="display:flex;gap:10px;align-items:center;margin:10px 0;font-size:15px"><input type="checkbox" id="setLoadingTips" checked> Pokazuj wskazówki podczas ładowania gry</label>
 <div class="setGroup"><b>Urządzenie / sposób gry</b><select id="setPlatform" onchange="setPlatform(this.value)" class="setSelect"><option value="auto">Automatycznie</option><option value="phone-v">Telefon w pionie</option><option value="phone-h">Telefon w poziomie</option><option value="pc">Komputer – klawiatura i mysz</option></select><small id="platformHelp">Układ zostanie dopasowany do wybranego urządzenia.</small></div>
 <div class="setGroup"><b>Sterowanie telefonu</b><label style="display:flex;gap:10px;align-items:center;margin:10px 0;font-size:15px"><input type="checkbox" id="setPhoneControls" checked onchange="setPhoneControls(this.checked)"> Włącz sterowanie dotykowe telefonu</label><small>Pokazuje okrągły joystick po lewej do poruszania postacią oraz przyciski akcji. Kamerą obracasz, przesuwając palcem po prawej stronie ekranu.</small><label style="display:flex;gap:10px;align-items:center;margin:10px 0;font-size:15px"><input type="checkbox" id="setPhoneIcons" checked onchange="setPhoneIcons(this.checked)"> Pokaż ikony przycisków (pięść, skok, użyj, odłóż)</label><small>Włączone ikony ułatwiają szybkie rozpoznanie przycisków dotykowych.</small></div>
 <div class="setGroup" id="keybindSettings"><b>⌨️ Sterowanie klawiaturą – własne skróty</b><div id="keybindRows" style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px"></div><div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="keybindDefaults" style="padding:8px 12px;border-radius:8px">↺ Przywróć domyślne</button><small id="keybindStatus" style="align-self:center;opacity:.8">Kliknij klawisz obok akcji, a następnie naciśnij nowy klawisz.</small></div></div>
@@ -328,6 +355,7 @@
 
 <script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/26-final-missions-visibility-fix-script.js"></script>
 
+<script src="https://cdn.jsdelivr.net/gh/tomeksz276-spec/DachEksperttest@main/assets/js/39-gta-style-loading-screen.js"></script>
 </html>
 
 
