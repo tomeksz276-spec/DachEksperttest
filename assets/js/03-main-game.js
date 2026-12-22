@@ -2115,7 +2115,7 @@ function newVan(){
    var modelLen=Math.max(size.x,size.z);
    /* Ograniczamy jednoczesnie dlugosc, wysokosc i szerokosc:
       modele z nietypowa skala nie moga juz urosnac do rozmiaru budynku. */
-   var k=Math.min(targetLen/Math.max(.1,modelLen),targetHeight/Math.max(.1,size.y),targetWidth/Math.max(.1,size.x));
+   var k=targetLen/Math.max(.1,modelLen);
    sc.scale.setScalar(k);
    sc.position.set(-(bb.max.x+bb.min.x)*.5*k,-bb.min.y*k+.02,-(bb.max.z+bb.min.z)*.5*k);
    sc.userData.noDispose=1;
@@ -3812,6 +3812,7 @@ function makeSched(){const T=['tir','lemar','hds'],n=Math.random()<.65?4:3,h0=rn
  let sum=gs.reduce((a,b)=>a+b,0);if(h0+sum>15.4){const cut=h0+sum-15.4;gs[gs.length-1]=Math.max(1.6,gs[gs.length-1]-cut)}
  let h=h0;S.sched=[];for(let i=0;i<n;i++){S.sched.push({h,type:T[ri(0,2)],taken:0});h+=gs[i]||0}
   {let cnt=0;S.sched.forEach(it=>{if(it.type!=='lemar'){if(cnt>=2)it.type='lemar';else cnt++}})}
+ S.sched[0]={h:7+3/60,type:'hds',taken:0};S.sched.sort((a,b)=>a.h-b.h);
  S.sebV=3;S.seb=[{h:7+5/60,done:0,pick:false},{h:11,done:0,pick:true}]}
 function initDay(){S.day=S.day||1;S.gh=DAY_H0;S.dayScore0=S.score;makeSched()}
 function schedDue(){if(!S.sched||S.dayEnd)return false;if(window.__gateBlock&&window.__gateBlock())return false;const it=S.sched.find(x=>!x.taken);return !!it&&S.gh>=it.h}
@@ -4502,8 +4503,8 @@ function parkRepoModel(file,x,z,len){
 }
 /* Samochody ustawione ciasniej w jednym rzędzie przy Oplu Szymona.
    Zmniejszone przerwy miedzy autami, pozostawiony bezpieczny luz na obrys nadwozia. */
-parkRepoModel('audi_a4_b8.glb',-6.2,52.1,3.6);
-parkRepoModel('volvo_v60_polestar_2013.glb',-6.2,55.0,3.6);
+parkRepoModel('audi_a4_b8.glb',-6.2,52.1,4.55);
+parkRepoModel('volvo_v60_polestar_2013.glb',-6.2,55.0,4.65);
 /* --- 2 auta we wnęce między biurem a budynkiem sto (za siatkowym płotem, przodem na zachód; drzewa z tego miejsca usunięte) --- */
 window.__mkCar=mkCar;/* te dwa auta przyjeżdżają teraz rano – patrz DOJAZDY */
 
@@ -5555,7 +5556,7 @@ const gateTex=[['🔒 BRAMA ZAMKNIĘTA','#b3261e'],['🔓 BRAMA OTWARTA','#1e7a3
 const gateSign=new THREE.Sprite(new THREE.SpriteMaterial({map:gateTex[0]}));gateSign.scale.set(2.6,.57,1);gateSign.position.set((GX0+GX1)/2,2.85,GZ);scene.add(gateSign);
 
 /* ---------- AUTA: owinięcie istniejących modeli w ruchomą "ramę" ---------- */
-const SPOTS={peugeot:{z:8.3,len:4.2,name:'Peugeot',drv:'Marcel'},ford:{z:14.3,len:4.8,name:'Ford Transit',drv:'Marcin'}};/* drv = kto kieruje autem */
+const SPOTS={peugeot:{z:8.3,len:4.4,name:'Peugeot',drv:'Marcel'},ford:{z:14.3,len:4.8,name:'Ford Transit',drv:'Marcin'}};/* drv = kto kieruje autem */
 const whoDrv=c=>(c.drv?c.drv+' ('+c.name+')':c.name);
 function adopt(){
  if(B.cars.peugeot&&B.cars.ford&&!B.cars.peugeot.stand&&!B.cars.ford.stand)return;
@@ -5752,7 +5753,7 @@ const SZC={x:-6.2,z:48.7,car:{rig:new THREE.Group(),tid:'szc',hl:1.9,hw:.95},bl:
    zostaje prosty model proceduralny. Biale 'Matte__FFFFFFFF' = lakier nadwozia -> czarny.
    Orientacja: przod modelu w +z -> przod auta w +x. Gdyby auto jechalo tylem do przodu, zmien OPEL_FLIP na true. */
 const OPEL_DATA=window.__OPEL_DATA;
-(function(){const OPEL_FLIP=false,LEN=3.9;
+(function(){const OPEL_FLIP=false,LEN=4.4;
  const fail=m=>{console.error('Opel:',m);try{toast('Opel: '+m)}catch(e){}};
  if(typeof DecompressionStream==='undefined'){fail('przegladarka nie obsluguje DecompressionStream');return}
  (async()=>{
@@ -5838,7 +5839,7 @@ COM.forEach(c=>{c.w=WK.find(w=>w.name===c.n);c.w.entry='away';
   try{
    const root=g.scene;root.updateMatrixWorld(true);
    const box=new THREE.Box3().setFromObject(root),sx=box.max.x-box.min.x,sz=box.max.z-box.min.z;
-   const longZ=sz>sx,k=4.15/Math.max(sx,sz);
+   const longZ=sz>sx,k=4.45/Math.max(sx,sz);
    const inner=new THREE.Group();inner.position.set(-(box.max.x+box.min.x)/2,-box.min.y,-(box.max.z+box.min.z)/2);inner.add(root);
    const body=new THREE.Group();body.add(inner);body.rotation.y=longZ?0:-Math.PI/2;body.scale.setScalar(k);body.position.y=.07;
    while(c.car.rig.children.length)c.car.rig.remove(c.car.rig.children[0]);
