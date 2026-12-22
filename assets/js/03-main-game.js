@@ -543,6 +543,40 @@ label('Palety EURO','#6a4f2a',.3,-1.1,2.4,15.3)})();
 box(6.5,.03,8.8,0x9b9b97,16.65,.14,15.0);label('BLACHARNIA – zaginarka dekarska','#a23a1f',.6,13.9,4.45,15.7);box(8.7,.03,9,0x9b9b97,15.95,.14,29);label('BLACHARNIA 2','#a23a1f',.6,11.1,4.45,29);const BL=[],RM=[];function room(x0,x1,z0,z1,dc,col,R,gx){const h=3.2,g=1.3,t=.15,add=(a,b,c,d)=>{const m=box(b-a,h,d-c,0xffffff,(a+b)/2,h/2,(c+d)/2);m.material=woodMat(Math.max(b-a,d-c)/1.3);RM.push([m,a,b,c,d,h]);BL.push([a,b,c,d])};if(z0>20){add(x0,x1-1.75,z0-t,z0+t);add(x1-.35,x1,z0-t,z0+t)}else if(R){add(x0,gx-g,z0-t,z0+t);add(gx+g,x1,z0-t,z0+t)}else add(x0,x1,z0-t,z0+t);if(R){add(x0,dc-g,z1-t,z1+t);add(dc+g,x1,z1-t,z1+t);add(x1-t,x1+t,z0,z1);BL.push([x0-t,x0+t,z0,z1])}else{add(x0,x1,z1-t,z1+t);add(x1-t,x1+t,z0,z1);add(x0-t,x0+t,z0,dc-g);add(x0-t,x0+t,dc+g,z1)}}room(13.4,19.9,10.6,19.4,18.5,0,1,16.5);
 /* Blacharnia 1: niski próg wizualny na poziomie posadzki (2 cm), bez kolizji i bez podnoszenia terenu. */
 {const sill=box(2.6,.02,.30,0x777a7b,18.5,.01,19.4);sill.userData.noLift=1;}
+/* Blacharnia 1 – drzwi wejściowe otwierane i zamykane klawiszem E. */
+(function(){
+ const cx=16.5,dz=10.6,w=2.6;
+ const pivot=new THREE.Group();
+ pivot.position.set(cx-w/2,0,dz-.02);
+ scene.add(pivot);
+ const panel=box(w,2.42,.09,0x68747b,w/2,1.21,0,pivot);
+ box(.055,.18,.07,0xd7dce0,w-.24,1.05,.07,pivot);
+ box(.045,.045,.045,0x30363b,w-.24,1.05,.12,pivot);
+ const doorBL=[cx-w/2,cx+w/2,dz-.18,dz+.18];BL.push(doorBL);
+ let opened=false,angle=0,saved=null;
+ (window.__ANIM=window.__ANIM||[]).push(dt=>{
+  const target=opened?-1.48:0;
+  angle+=(target-angle)*Math.min(1,dt*6);
+  if(Math.abs(target-angle)<.002)angle=target;
+  pivot.rotation.y=angle;
+ });
+ const nearDoor=P=>Math.hypot(P.x-cx,P.z-dz)<2.5;
+ window.__blach1DoorHint=P=>nearDoor(P)?(opened?'Blacharnia 1 · [E] Zamknij drzwi':'Blacharnia 1 · [E] Otwórz drzwi'):'';
+ window.__blach1Door=P=>{
+  if(!nearDoor(P))return false;
+  if(opened){
+   doorBL.splice(0,4,...saved);
+   opened=false;
+   toast('Drzwi Blacharni 1 zamknięte.');
+  }else{
+   saved=doorBL.slice();
+   doorBL.fill(0);
+   opened=true;
+   toast('Drzwi Blacharni 1 otwarte.');
+  }
+  return true;
+ };
+})();
 (function(){
 const x0=11.6,x1=20.3,z0=24.5,z1=33.5,h=3.2,t=.15,F=0xf2f2f2,gz=28,gg=1.3;
 const dg=.55,dh=2.05,xd=18.95;
@@ -2547,7 +2581,7 @@ window.__ANIM.push(function(dt){for(let i=FLY.length-1;i>=0;i--){const f=FLY[i];
 function near(){let b=null,bd=1e9;for(const z of Z){if(z.kind=='heater'&&(FK.on||PJ.on))continue;/* promiennik tylko pieszo */if(z.kind=='tir'&&tr.ph!='park')continue;if(z.kind=='bus'&&B.ph!='park')continue;if(inHall(P.x,P.z)!=inHall(z.x,z.z))continue;const d=Math.hypot(z.x-P.x,z.z-P.z);if(d<z.r+(FK.on||PJ.on?1.2:0)&&d<bd){bd=d;b=z}}return b}
 function hideItem(z){if(z.items&&z.items.length){const i=Math.min(z.n|0,z.items.length-1);z.items[i].visible=false;z.n=(z.n|0)+1}}
 function showItem(z){if(z.items&&z.n>0){z.n--;z.items[z.n].visible=true}}
-function act(){if(S.over||bendOpen)return;au();if(window.__brama&&window.__brama(P))return;if(window.__piec&&window.__piec(P))return;if(window.__gebelsDoor&&window.__gebelsDoor(P))return;if(window.__deDoor&&window.__deDoor(P))return;if(window.__door2&&window.__door2(P))return;if(S.cyl&&!FK.on&&!PJ.on){const nf=nearFK();if(nf){installCyl(nf);return}}if(!PJ.on&&Math.hypot(P.x-PJ.x,P.z-PJ.z)<2.6){pjToggle();return}if(!FK.on&&!PJ.on&&nearFK()){fork();return}const z=near(),gp=nearPile();if(pileWins(z,gp))return takePile(gp);if(!z)return toast('Podejdź do regału, zaginarki, Busa, TIR-a lub towaru leżącego na ziemi.');
+function act(){if(S.over||bendOpen)return;au();if(window.__brama&&window.__brama(P))return;if(window.__piec&&window.__piec(P))return;if(window.__gebelsDoor&&window.__gebelsDoor(P))return;if(window.__deDoor&&window.__deDoor(P))return;if(window.__blach1Door&&window.__blach1Door(P))return;if(window.__door2&&window.__door2(P))return;if(S.cyl&&!FK.on&&!PJ.on){const nf=nearFK();if(nf){installCyl(nf);return}}if(!PJ.on&&Math.hypot(P.x-PJ.x,P.z-PJ.z)<2.6){pjToggle();return}if(!FK.on&&!PJ.on&&nearFK()){fork();return}const z=near(),gp=nearPile();if(pileWins(z,gp))return takePile(gp);if(!z)return toast('Podejdź do regału, zaginarki, Busa, TIR-a lub towaru leżącego na ziemi.');
 if(z.kind=='shelf'){
  if(HEAVY(z.k)&&!FK.on)return toast('Łaty i kontrłaty są za długie i ciężkie – weź wózek widłowy (F).');
  if(S.stock[z.k]<1)return toast('Brak towaru na stanie: '+nm(z.k));
@@ -5488,7 +5522,7 @@ if((hc-=dt)<=0){hc=.3;hud()}
 if(window.__SET.shadow&&(S.t-(window.__shT||0))>3){window.__shT=S.t;scene.traverse(o=>{if(o.isMesh&&!o.userData.shDone){o.castShadow=true;o.receiveShadow=true;o.userData.shDone=1}})}
 /* wardrobe proximity */if(window.__WARDROBE_POS||window.__WARDROBE_OBJ){var _wd=window.__WARDROBE_POS||(window.__WARDROBE_OBJ&&window.__WARDROBE_OBJ.pos)||{x:0,z:0};if(Math.hypot(P.x-_wd.x,P.z-_wd.z)<1.5){if(keys.KeyE){keys.KeyE=0;var _wu=document.getElementById('wardrobeUI');if(_wu)_wu.style.display=_wu.style.display==='none'?'block':'none';}}}
 const z=near();let h='';if(z&&!bendOpen){h=z.kind=='shelf'?(HEAVY(z.k)&&!FK.on?`${nm(z.k)} (stan ${S.stock[z.k]}) – tylko wózkiem widłowym [F]`:`[E] Weź: ${nm(z.k)} (stan ${S.stock[z.k]}) · [Q] Odłóż`):z.kind=='radio'?(RADIO.on?'[E] Następny utwór / wyłącz wieżę (gra: '+TRACKS[RADIO.tr].name+')':'[E] Włącz wieżę'):z.kind=='heater'?(window.__HEATER.on?'Promiennik gazowy · [E] WYŁĄCZ · gaz '+Math.round(window.__HEATER.gas)+'%':'Promiennik gazowy · [E] WŁĄCZ · gaz '+Math.round(window.__HEATER.gas)+'%'):z.kind=='guil'?'Gilotyna · [E] Utnij blachę':z.kind=='gas'?(FK.on?'Zsiądź z wózka [F], żeby wziąć butlę gazową':(S.cyl?'Niesiesz pełną butlę – zanieś ją do wózka [E]':'[E] Weź pełną butlę gazową (za darmo)')):z.kind=='bend'?'[E] Uruchom zaginarkę':z.kind=='bin'?'[E] Zabierz gotowe obróbki':z.kind=='bus'?'[E] Załaduj towar na Busa':z.kind=='pj'?(PJ.on?'Paleciak: W/S pchanie, A/D skręt · [J] zejdź':'[J] Weź paleciak – przewóz towarów (max '+pjCap()+')'):(tr.mode=='load'?`[E] Załaduj na ${vname()} (zostało ${left()})`:`[E] Zdejmij paletę z ${tr.veh=='hds'?'HDS-a':tr.veh=='lemar'?'TIR-a Lemar':'TIR-a'} (zostało ${left()})`)}
-{const gp=nearPile();if(gp&&!bendOpen&&pileWins(z,gp))h=(h?h+' · ':'')+'[E] Podnieś z ziemi: '+nm(gp.k)+' ('+gp.n+' szt.)'+(HEAVY(gp.k)&&!FK.on?' – tylko wózkiem [F]':'');if(!bendOpen&&(bagN()>0||(FK.on&&fkN()>0))&&(!z||z.kind!='shelf'))h=(h?h+' · ':'')+'[Q] Odłóż na ziemię'}if(S.cyl&&!FK.on&&nearFK())h+=(h?' · ':'')+'[E] Wymień butlę w wózku';if(!h&&window.__WARDROBE_POS&&Math.hypot(P.x-window.__WARDROBE_POS.x,P.z-window.__WARDROBE_POS.z)<1.5)h='[E] Szatnia – zmień strój';if(!h&&window.__piecHint)h=window.__piecHint(P);if(FK.on)h+=(h?' · ':'')+'[F] Zsiądź z wózka';else if(nearFK())h+=(h?' · ':'')+'[E] Wsiądź na wózek widłowy 2 t (udźwig 40 szt.)';if(h!=hl){hl=h;$('hint').textContent=h;$('hint').style.display=h?'block':'none'}
+{const gp=nearPile();if(gp&&!bendOpen&&pileWins(z,gp))h=(h?h+' · ':'')+'[E] Podnieś z ziemi: '+nm(gp.k)+' ('+gp.n+' szt.)'+(HEAVY(gp.k)&&!FK.on?' – tylko wózkiem [F]':'');if(!bendOpen&&(bagN()>0||(FK.on&&fkN()>0))&&(!z||z.kind!='shelf'))h=(h?h+' · ':'')+'[Q] Odłóż na ziemię'}if(S.cyl&&!FK.on&&nearFK())h+=(h?' · ':'')+'[E] Wymień butlę w wózku';if(!h&&window.__WARDROBE_POS&&Math.hypot(P.x-window.__WARDROBE_POS.x,P.z-window.__WARDROBE_POS.z)<1.5)h='[E] Szatnia – zmień strój';if(!h&&window.__piecHint)h=window.__piecHint(P);if(FK.on)h+=(h?' · ':'')+'[F] Zsiądź z wózka';else if(nearFK())h+=(h?' · ':'')+'[E] Wsiądź na wózek widłowy 2 t (udźwig 40 szt.)';if(window.__blach1DoorHint){const dh=window.__blach1DoorHint(P);if(dh)h=dh}if(h!=hl){hl=h;$('hint').textContent=h;$('hint').style.display=h?'block':'none'}
 if(gameStarted){if((mapT-=dt)<=0){const _m0=performance.now();mapT=bigOpen?.034:.1;drawMaps();if(window.__PROF)window.__PROF.map+=performance.now()-_m0}const _r0=performance.now();R.render(scene,cam);if(window.__PROF){window.__PROF.r+=performance.now()-_r0;window.__PROF.f++}}})();
 
 /* ===== BRAMA WJAZDOWA + PORANNY PRZYJAZD AUT (Ford / Peugeot) + MONIKA, CZESŁAW, GRZEGORZ OD 8:00 ===== */
