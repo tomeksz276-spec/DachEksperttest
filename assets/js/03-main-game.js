@@ -4732,17 +4732,20 @@ function sebFord(g,pg){
    const phone=(c,x,y,fs)=>{c.strokeStyle=BLUE;c.lineWidth=fs*.07;c.beginPath();c.arc(x,y,fs*.42,0,7);c.stroke();c.fillStyle=BLUE;c.font=(fs*.55)+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('✆',x,y+2);
     c.textAlign='left';c.font='600 '+fs+'px "Segoe UI",Arial,sans-serif';c.fillText('91 464 38 51',x+fs*.65,y+fs*.04)};
    /* bok: front=+1 -> przod auta po prawej stronie obrazka (jak na zdjeciu), -1 -> po lewej */
-   const side=front=>{const W=2048,H=700,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
-    c.fillStyle='#3aa6d6';c.fillRect(0,14,W,12);
-    const pw=600,ph=pw*img.height/img.width,px=(W-pw)/2+(front>0?40:-40);c.drawImage(soft,px,40,pw,Math.min(ph,610));
-    const rearX=front>0?60:W-700,infoX=front>0?W-560:80;
-    c.fillStyle=DARK;c.textBaseline='middle';c.font='500 118px "Segoe UI",Arial,sans-serif';c.textAlign='right';
-    c.fillText('blaty',rearX+640,150);c.fillText('parapety',rearX+640,285);
-    phone(c,rearX+90,500,104);
-    c.textAlign='left';c.fillStyle='#333';c.font='34px "Segoe UI",Arial,sans-serif';
-    ['Seb-Mar s.c.','Sebastian Rzepnicki Jan Rzepnicki','ul. Floriana Krygiera 1','71-001 Szczecin','tel. 91 464 38 51','fax 91 431 38 08'].forEach((t,i)=>c.fillText(t,infoX,330+i*44));
-    c.fillStyle=DARK;c.textAlign='center';c.font='italic 64px "Segoe UI",Arial,sans-serif';c.fillText('www.sebmar-parapety.pl',W/2+(front>0?-60:60),665);
-    return aniso(new THREE.CanvasTexture(cv))};
+   const side=front=>{
+    const W=2048,H=700,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+    /* Czysta, czytelna okleina – trzy wyraźne strefy, bez nakładania tekstu na zdjęcie. */
+    c.fillStyle='#f8fbfd';c.fillRect(0,0,W,H);
+    c.fillStyle='#249fce';c.fillRect(0,0,W,18);c.fillRect(0,H-18,W,18);
+    c.fillStyle='#173e68';c.font='bold 150px "Segoe UI",Arial,sans-serif';c.textAlign='left';c.textBaseline='middle';
+    c.fillText('SEB-MAR',90,190);
+    c.fillStyle='#34495e';c.font='600 88px "Segoe UI",Arial,sans-serif';c.fillText('BLACHY • PARAPETY',94,310);
+    const pw=360,ph=pw*img.height/img.width;c.drawImage(soft,img,820,70,pw,Math.min(ph,430));
+    c.fillStyle='#249fce';c.font='bold 112px "Segoe UI",Arial,sans-serif';c.textAlign='right';c.fillText('91 464 38 51',1950,220);
+    c.fillStyle='#34495e';c.font='italic 64px "Segoe UI",Arial,sans-serif';c.fillText('www.sebmar-parapety.pl',1950,345);
+    c.fillStyle='#647786';c.font='44px "Segoe UI",Arial,sans-serif';c.fillText('Szczecin • obróbki dekarskie',1950,440);
+    return aniso(new THREE.CanvasTexture(cv))
+   };
    const rear=(()=>{const W=1024,H=560,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
     const lw=320,lh=lw*203/267;c.drawImage(img,0,9,267,203,(W-lw)/2,20,lw,lh);
     c.fillStyle=DARK;c.textAlign='center';c.textBaseline='middle';c.font='500 64px "Segoe UI",Arial,sans-serif';c.fillText('blaty • parapety',W/2,lh+70);
@@ -4751,8 +4754,8 @@ function sebFord(g,pg){
     return aniso(new THREE.CanvasTexture(cv))})();
    const decal=(w,h,tex,x,y,z,ry)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,depthWrite:false}));m.position.set(x,y,z);m.rotation.y=ry;inner.add(m)};
    /* x=+0.92: lewa krawedz obrazka to przod (+z); x=-0.92: lewa krawedz to tyl */
-   decal(2.5,.855,side(-1),.92,.98,-.8,Math.PI/2);
-   decal(2.5,.855,side(1),-.92,.98,-.8,-Math.PI/2);
+   decal(3.0,.92,side(-1),.92,1.02,-.8,Math.PI/2);
+   decal(3.0,.92,side(1),-.92,1.02,-.8,-Math.PI/2);
    decal(1.3,.71,rear,0,.85,-2.29,Math.PI)}catch(e){console.error('Sebmar oklejenie:',e)}};
   img.src='data:image/webp;base64,'+SEBMAR_IMG}catch(e){console.error('Sebmar Ford:',e)}}
 const sebClr=()=>{if(SEB.sp&&SEB.p){SEB.p.remove(SEB.sp);SEB.sp.material.map.dispose();SEB.sp.material.dispose()}SEB.sp=null};
