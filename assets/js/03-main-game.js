@@ -4709,7 +4709,7 @@ function sebFord(g,pg){
  if(!window.TRANSIT_RAW){setTimeout(()=>sebFord(g,pg),500);return}
  try{const LEN=4.4,root=window.TRANSIT_RAW.clone(true),box3=new THREE.Box3().setFromObject(root),k=LEN/Math.max(box3.max.x-box3.min.x,box3.max.z-box3.min.z);
   const inner=new THREE.Group();inner.position.set(-(box3.max.x+box3.min.x)/2,-(box3.max.y+box3.min.y)/2,-(box3.max.z+box3.min.z)/2);inner.add(root);
-  const car=new THREE.Group();car.add(inner);car.rotation.y=Math.PI/2;car.scale.setScalar(k);car.position.y=.02+k*(box3.max.y-box3.min.y)/2;
+  const car=new THREE.Group();car.add(inner);car.rotation.y=Math.PI/2;car.scale.setScalar(k);car.position.y=.16+k*(box3.max.y-box3.min.y)/2; /* lekko podniesione zawieszenie – koła nie wchodzą w posadzkę */
   /* tablice rejestracyjne */
   {const PLATE='ZS 7SEBM',cv=document.createElement('canvas');cv.width=1024;cv.height=224;const c=cv.getContext('2d');
    c.fillStyle='#fbfbf8';c.fillRect(0,0,1024,224);c.strokeStyle='#111';c.lineWidth=7;c.strokeRect(5,5,1014,214);
