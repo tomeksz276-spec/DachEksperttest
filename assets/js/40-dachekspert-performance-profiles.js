@@ -19,6 +19,7 @@
  if(!levels[profile])profile='medium';
  function apply(name){
   const p=levels[name]||levels.medium;profile=name;
+  const selector=$('setQuality');if(selector&&selector.value!==name)selector.value=name;
   const s=window.__SET||{};
   s.quality=name==='low'?0:name==='medium'?1:2;
   s.shadow=p.shadow;s.shadowQuality=p.shadowQuality;s.view=p.view;
