@@ -5985,3 +5985,5 @@ window.renderCharacterSkills=function(){
   '<div class="acSkillFooter"><b>Jak zdobywać punkty?</b><span>+2 za ukończone zamówienie WZ lub dostawę</span><span>+1 za każde 2 godziny czasu gry</span><span>+1 za każdą minutę jazdy sztaplarką</span><small>Każda cecha ma 20 poziomów. Punkty wydajesz osobno na aktualnie sterowaną postać.</small></div></div>';
  root.querySelectorAll('button[data-skill]').forEach(btn=>btn.addEventListener('click',()=>addCharacterSkill(btn.dataset.skill)));
 };
+
+})();
