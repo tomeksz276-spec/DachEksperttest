@@ -890,7 +890,7 @@ const D={name:'Drzwi blacharni 1',x:(xa+xb)/2,z:zc,bl:[xa,xb,zc-.15,zc+.15],open
 window.__blach1DoorHint=P=>Math.hypot(P.x-D.x,P.z-D.z)<2.7?(D.open?'Blacharnia 1 · [E] Zamknij drzwi':'Blacharnia 1 · [E] Otwórz drzwi'):'';
 window.__blach1Door=P=>{if(Math.hypot(P.x-D.x,P.z-D.z)>2.7)return false;if(D.open){if(Math.abs(P.x-D.x)<.85&&Math.abs(P.z-D.z)<1.0){toast('Odsuń się od przejścia, aby zamknąć drzwi.');return true}if(doorSaved)doorBL.splice(0,4,...doorSaved);D.open=false;toast('Drzwi Blacharni 1 zamknięte.')}else{doorSaved=doorBL.slice();doorBL.fill(0);D.open=true;toast('Drzwi Blacharni 1 otwarte.')}return true};
 label('Drzwi (E)','#444',.12,D.x,1.04,zc-.32);
-}
+})();
 
 /* Wczytywanie prawdziwych modeli butli z folderu dodatki/ repozytorium. */
 window.__addGasCylinderModel=async function(parent,name,x,y,z,targetH){
