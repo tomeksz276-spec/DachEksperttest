@@ -893,7 +893,7 @@ label('Drzwi (E)','#444',.12,D.x,1.04,zc-.32);
 }
 
 /* Wczytywanie prawdziwych modeli butli z folderu dodatki/ repozytorium. */
-window.__addGasCylinderModel=async function(parent,name,x,y,z,targetH){
+window.__addGasCylinderModel=async function(parent,name,x,y,z,targetH,paintColor=0x245b91){
  try{
   const gltf=await window.ghLoadGLBRaw("dodatki",name);if(!gltf||!gltf.scene)return;
   const model=gltf.scene.clone(true);model.updateMatrixWorld(true);
@@ -901,7 +901,14 @@ window.__addGasCylinderModel=async function(parent,name,x,y,z,targetH){
   if(!isFinite(sz.y)||sz.y<.001)return;
   const k=targetH/sz.y;model.scale.setScalar(k);model.updateMatrixWorld(true);
   bb.setFromObject(model);model.position.set(x-bb.getCenter(new THREE.Vector3()).x,y-bb.min.y,z-bb.getCenter(new THREE.Vector3()).z);
-  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+  const paint=new THREE.Color(paintColor);
+  model.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;
+   const mats=Array.isArray(o.material)?o.material:[o.material];
+   const clean=mats.map(src=>{const m=src.clone();m.color=paint.clone();m.map=null;m.emissiveMap=null;
+    if(m.emissive&&m.emissive.set)m.emissive.set(0x000000);m.emissiveIntensity=0;
+    m.metalness=.12;m.roughness=.78;m.envMapIntensity=.28;m.needsUpdate=true;return m;});
+   o.material=Array.isArray(o.material)?clean:clean[0];
+  });
   parent.add(model);
  }catch(e){console.warn("Butla gazowa – błąd modelu:",name,e);}
 };
@@ -913,8 +920,8 @@ q(.06,H,.06,GAL,0,H/2,D/2-.03);q(.06,H,.06,GAL,0,H/2,-(D/2-.03));
 q(L-.1,.02,D-.1,0x8c9298,0,.03,0);q(L-.1,.02,D-.1,0x8c9298,0,.96,0);
 [-1,1].forEach(sx=>[.5,1.45].forEach(y=>q(.04,.04,D,GAL,sx*(L/2-.03),y,0)));
 [.5,1.45].forEach(y=>q(L,.04,.04,GAL,0,y,-(D/2-.03)));
-const col=[[0x2f86d6,0x1f6b3a,0x1f6b3a,0x1f6b3a,0x2f86d6],[0x2aa39a,0x1f3d8f,0x1f3d8f,0x1f3d8f,0x2aa39a]];
-[[.07,0],[.96,1]].forEach(([by,lv])=>[-.2,.2].forEach(zz=>col[lv].forEach((c,i)=>{const x=-.76+i*.38;window.__addGasCylinderModel(g,((i+lv)%3===0)?"gas_bomb.glb":"gas_cylinder.glb",x,by,zz,.78)})));
+const col=[[0x245b91,0x202a34,0x202a34,0x202a34,0x245b91],[0x2879b8,0x1c4f83,0x1c4f83,0x1c4f83,0x2879b8]];
+[[.07,0],[.96,1]].forEach(([by,lv])=>[-.2,.2].forEach(zz=>col[lv].forEach((c,i)=>{const x=-.76+i*.38;window.__addGasCylinderModel(g,((i+lv)%3===0)?"gas_bomb.glb":"gas_cylinder.glb",x,by,zz,.78,c)})));
 [-1,1].forEach(sx=>{const h=new THREE.Group();h.position.set(sx*(L/2),0,D/2);h.rotation.y=sx<0?-1.5:1.5;g.add(h);const w=L/2-.03,f=(ww,hh,dd,x,y)=>q(ww,hh,dd,GAL,x,y,0,h),dir=-sx;
 f(.05,H-.1,.05,dir*.0,H/2);f(.05,H-.1,.05,dir*w,H/2);f(w,.05,.05,dir*w/2,.12);f(w,.05,.05,dir*w/2,H-.1);f(w,.04,.04,dir*w/2,1.0);f(.04,H-.2,.04,dir*w/2,H/2)});
 label('Butle gazowe – propan-butan','#a23a1f',.34,cx,2.5,cz);
@@ -927,8 +934,8 @@ q(.06,H,.06,GAL,0,H/2,D/2-.03);q(.06,H,.06,GAL,0,H/2,-(D/2-.03));
 q(L-.1,.02,D-.1,0x8c9298,0,.03,0);q(L-.1,.02,D-.1,0x8c9298,0,.96,0);
 [-1,1].forEach(sx=>[.5,1.45].forEach(y=>q(.04,.04,D,GAL,sx*(L/2-.03),y,0)));
 [.5,1.45].forEach(y=>q(L,.04,.04,GAL,0,y,-(D/2-.03)));
-const col=[[0x2f86d6,0x1f6b3a,0x2f86d6],[0x2aa39a,0x1f3d8f,0x2aa39a]];
-[[.07,0],[.96,1]].forEach(([by,lv])=>[-.2,.2].forEach(zz=>col[lv].forEach((c,i)=>{const x=-.38+i*.38;window.__addGasCylinderModel(g,"nis_gas_cylinder.glb",x,by,zz,.78)})));
+const col=[[0x245b91,0x202a34,0x245b91],[0x2879b8,0x1c4f83,0x2879b8]];
+[[.07,0],[.96,1]].forEach(([by,lv])=>[-.2,.2].forEach(zz=>col[lv].forEach((c,i)=>{const x=-.38+i*.38;window.__addGasCylinderModel(g,"nis_gas_cylinder.glb",x,by,zz,.78,c)})));
 [-1,1].forEach(sx=>{const h=new THREE.Group();h.position.set(sx*(L/2),0,D/2);h.rotation.y=sx<0?-1.5:1.5;g.add(h);const w=L/2-.03,f=(ww,hh,dd,x,y)=>q(ww,hh,dd,GAL,x,y,0,h),dir=-sx;
 f(.05,H-.1,.05,dir*.0,H/2);f(.05,H-.1,.05,dir*w,H/2);f(w,.05,.05,dir*w/2,.12);f(w,.05,.05,dir*w/2,H-.1);f(w,.04,.04,dir*w/2,1.0);f(.04,H-.2,.04,dir*w/2,H/2)});
 BL.push([cx-D/2-.05,cx+D/2+.05,cz-L/2-.05,cz+L/2+.05])})();
