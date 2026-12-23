@@ -92,7 +92,7 @@
   const graphics=select.closest('.setGroup');
   if(graphics){
    let advanced=$('dxAdvancedGraphics');
-   if(!advanced){
+   if(!advanced&&!$('dxGraphicsControls')){
     advanced=document.createElement('div');advanced.id='dxAdvancedGraphics';
     advanced.style.cssText='display:grid;gap:11px;margin:14px 0;padding:12px;border:1px solid rgba(255,255,255,.2);border-radius:10px';
     const make=(id,title,options,fn)=>{const w=document.createElement('label');w.style.cssText='display:block;font-size:14px';w.innerHTML='<b>'+title+'</b>';const s=document.createElement('select');s.id=id;s.className='setSelect';s.style.cssText='width:100%;margin-top:6px';s.innerHTML=options.map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join('');s.onchange=()=>fn(s.value);w.appendChild(s);advanced.appendChild(w);return s};
