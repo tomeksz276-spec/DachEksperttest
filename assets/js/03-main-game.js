@@ -707,7 +707,7 @@ label('Promiennik gazowy','#444',.38,hx,1.25,hz)})();
 /* ===== BLACHARNIA 1 – wnętrze odtworzone wg zdjęć ===== */
 (function(){
 const F=0xe4dfd1,GAL=0xaab2b8,GRN=0x1f5a3d,bx=(w,h,d,c,x,y,z,p)=>box(w,h,d,c,x,y,z,p);
-const cv=(w,h,pw,ph,fn,x,y,z,ry)=>{const c=document.createElement('canvas');c.width=pw;c.height=ph;fn(c.getContext('2d'));const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));m.position.set(x,y,z);m.rotation.y=ry||0;scene.add(m)};
+const drawCanvasPanel=(w,h,pw,ph,fn,x,y,z,ry)=>{const c=document.createElement('canvas');c.width=pw;c.height=ph;fn(c.getContext('2d'));const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));m.position.set(x,y,z);m.rotation.y=ry||0;scene.add(m)};
 const IMG=window.__IMG,PH=src=>{const im=new Image(),t=new THREE.Texture(im);im.onload=()=>{t.needsUpdate=true};im.src=src;return t},pl=(w,h,src,x,y,z,ry)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:PH(src),side:2}));m.position.set(x,y,z);m.rotation.y=ry||0;scene.add(m);return m};
 const chair=(x,z,ry,sc,bc)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);bx(.5,.09,.5,sc,0,.5,0,g);bx(.5,.6,.08,bc,0,.85,-.25,g);cyl(.03,.4,0x222222,0,.25,0,g);[0,1,2].forEach(i=>{bx(.55,.03,.05,0x222222,0,.06,0,g).rotation.y=i*1.047});[-.28,.28].forEach(s=>bx(.05,.2,.4,0x222222,s,.62,0,g))};
 /* sufit OSB + 2 panele LED */
