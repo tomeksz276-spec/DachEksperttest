@@ -18,6 +18,7 @@ const SETKEY='dachSet';
 function getSet(){try{return JSON.parse(localStorage.getItem(SETKEY))||{}}catch(e){return{}}}
 function saveSet(){try{localStorage.setItem(SETKEY,JSON.stringify(window.__SET))}catch(e){}}
 window.__SET=Object.assign({shadow:0,quality:(touch?1:2),view:0,platform:'auto',shadowQuality:1,fog:1,exposure:100,lighting:0,windowMode:'windowed',resolution:'native',hdMode:0,textureQuality:2,ao:1,reflectionQuality:2,antialias:'on',bloom:1},getSet());
+function applyStoredGraphicsOptions(){try{setTextureQuality(window.__SET.textureQuality??2);setAmbientOcclusion(window.__SET.ao!==0);setBloomQuality(window.__SET.bloom??1)}catch(e){console.warn('DX graphics options:',e)}}
 function applyHDTextures(root){
  try{
   const maxAniso=R.capabilities.getMaxAnisotropy();
@@ -65,7 +66,7 @@ window.setTextureQuality=v=>{
 window.setAmbientOcclusion=v=>{
  window.__SET.ao=v?1:0;
  // Używaj istniejących map AO modeli; nie wymuszaj kosztownego efektu ekranowego, którego ta wersja silnika nie ma.
- scene.traverse(o=>{if(!o.isMesh||!o.material)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.aoMap)m.needsUpdate=true})});
+ scene.traverse(o=>{if(!o.isMesh||!o.material)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.aoMap){m.aoMapIntensity=window.__SET.ao?1:0;m.needsUpdate=true}})});
  saveSet();
 };
 window.setReflectionQuality=v=>{
