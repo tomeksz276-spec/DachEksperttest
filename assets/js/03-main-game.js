@@ -2126,11 +2126,11 @@ function newVan(){
     size=bb.getSize(new THREE.Vector3());
    }
    var modelLen=Math.max(size.x,size.z);
-   /* Ograniczamy jednoczesnie dlugosc, wysokosc i szerokosc:
-      modele z nietypowa skala nie moga juz urosnac do rozmiaru budynku. */
-   var k=targetLen/Math.max(.1,modelLen);
-   sc.scale.setScalar(k);
-   sc.position.set(-(bb.max.x+bb.min.x)*.5*k,-bb.min.y*k+.02,-(bb.max.z+bb.min.z)*.5*k);
+   /* Każdy model klienta dopasowujemy osobno do długości, szerokości i wysokości.
+      Sama normalizacja długości zostawiała część modeli nienaturalnie wysokich lub szerokich. */
+   var kx=targetWidth/Math.max(.1,size.x),ky=targetHeight/Math.max(.1,size.y),kz=targetLen/Math.max(.1,size.z);
+   sc.scale.set(kx,ky,kz);
+   sc.position.set(-(bb.max.x+bb.min.x)*.5*kx,-bb.min.y*ky+.02,-(bb.max.z+bb.min.z)*.5*kz);
    sc.userData.noDispose=1;
    try{stripVanDoors(sc);if(window.VAN_HIDE)sc.traverse(m=>{if(m.isMesh&&window.VAN_HIDE.test(m.name||''))m.visible=false})}catch(e){}
    bus.add(sc);try{busPlates()}catch(e){console.warn("tablica busa:",e)}
@@ -4508,9 +4508,11 @@ function parkRepoModel(file,x,z,len){
    if(file==='audi_a4_b8.glb')root.traverse(o=>{if(o.isMesh){const mats=Array.isArray(o.material)?o.material:[o.material];const meshName=(o.name||'').toLowerCase();const bodyMesh=/(body|paint|carbody|exterior|karoser|nadwoz|lakier)/.test(meshName);mats.forEach(m=>{if(!m||!m.color)return;const matName=(m.name||'').toLowerCase();const paintMat=/(paint|body|carpaint|exterior|lakier|nadwoz)/.test(matName);const opaque=!m.transparent&&(m.opacity===undefined||m.opacity>.92)&&!m.transmission;const metallic=(m.metalness||0)>.35;if(opaque&&(bodyMesh||paintMat||(metallic&&!/(glass|window|tire|tyre|rubber|wheel|chrome|grille|light|lamp)/.test(meshName+' '+matName)))){m.color.multiplyScalar(1.12);m.needsUpdate=true;}})}});
    root.updateMatrixWorld(true);
    const box=new THREE.Box3().setFromObject(root),sx=box.max.x-box.min.x,sz=box.max.z-box.min.z;
-   const longZ=sz>sx,modelLen=Math.max(sx,sz),k=len/modelLen;
+   const longZ=sz>sx,modelLen=Math.max(sx,sz),modelWidth=Math.min(sx,sz);
+   const targetWidth=1.82,targetHeight=1.55;
+   const kLen=len/Math.max(.1,modelLen),kWidth=targetWidth/Math.max(.1,modelWidth),kHeight=targetHeight/Math.max(.1,box.max.y-box.min.y);
    const inner=new THREE.Group();inner.position.set(-(box.max.x+box.min.x)/2,-box.min.y,-(box.max.z+box.min.z)/2);inner.add(root);
-   const body=new THREE.Group();body.add(inner);/* Oś długości obu GLB ustawiona jak w Oplu: wzdłuż osi X, oba auta równolegle. */body.rotation.y=longZ?Math.PI/2:0;body.scale.setScalar(k);rig.add(body);
+   const body=new THREE.Group();body.add(inner);/* Oś długości obu GLB ustawiona jak w Oplu: wzdłuż osi X, oba auta równolegle. */body.rotation.y=longZ?Math.PI/2:0;body.scale.set(longZ?kWidth:kLen,kHeight,longZ?kLen:kWidth);rig.add(body);
   }catch(e){console.warn('Parking GLB:',file,e)}
  }).catch(e=>console.warn('Parking GLB:',file,e));
 }
