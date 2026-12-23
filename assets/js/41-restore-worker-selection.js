@@ -22,5 +22,8 @@
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',restore,{once:true});else restore();
   window.addEventListener('pageshow',restore);
+  const menu=document.getElementById('driverMenu');
+  if(menu&&window.MutationObserver){new MutationObserver(()=>{if(getComputedStyle(menu).display!=='none')restore();}).observe(menu,{attributes:true,childList:true,subtree:true});}
+  setInterval(()=>{if(menu&&getComputedStyle(menu).display!=='none')restore();},400);
   setTimeout(restore,500);
 })();
