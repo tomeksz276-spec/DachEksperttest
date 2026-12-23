@@ -55,7 +55,8 @@
   select.onchange=()=>apply(select.value);
   const host=select.parentElement;
   let limitRow=$('dxRendererLimitRow');
-  if(!limitRow){
+  const staticLimit=$('dxRendererLimit');
+  if(!limitRow&&!staticLimit){
    limitRow=document.createElement('label');
    limitRow.id='dxRendererLimitRow';
    limitRow.style.cssText='display:block;margin:14px 0;padding:10px;border:1px solid rgba(255,255,255,.18);border-radius:9px';
@@ -64,14 +65,26 @@
   }
   const limitSelect=$('dxRendererLimit');
   if(limitSelect){
-   limitSelect.innerHTML=[1,2,3,4,5,6].map(v=>'<option value="'+v+'">'+v+'×</option>').join('');
+   if(!limitSelect.options.length)limitSelect.innerHTML=[1,2,3,4,5,6].map(v=>'<option value="'+v+'">'+v+'×</option>').join('');
    limitSelect.value=String(rendererLimit);
-   limitSelect.onchange=()=>{
-    rendererLimit=Math.max(1,Math.min(6,Number(limitSelect.value)||2));
-    save({rendererLimit});
-    apply(profile);
-   };
+   limitSelect.onchange=()=>window.setDXRendererLimit(limitSelect.value);
   }
+  window.setDXRendererLimit=function(v){
+   rendererLimit=Math.max(1,Math.min(6,Number(v)||1));
+   save({rendererLimit});
+   const val=$('dxRendererLimitValue');if(val)val.textContent='Aktualnie: '+rendererLimit+'×';
+   apply(profile);
+  };
+  const savedGraphics=read();
+  const sync=(id,v)=>{const e=$(id);if(e)e.value=String(v)};
+  sync('dxTextureQuality',savedGraphics.textureQuality??2);
+  sync('dxShadowQuality',savedGraphics.shadowQuality??1);
+  sync('dxReflectionQuality',savedGraphics.reflectionQuality??2);
+  sync('dxAA',savedGraphics.antialias??'on');
+  sync('dxLighting',savedGraphics.lighting??0);
+  sync('dxBloom',savedGraphics.bloom??1);
+  const sh=$('dxShadowEnabled');if(sh)sh.checked=!!savedGraphics.shadow;
+  const ao=$('dxAO');if(ao)ao.checked=savedGraphics.ao!==0;
   let desc=$('dxQualityDescription');
   if(!desc){desc=document.createElement('small');desc.id='dxQualityDescription';desc.style.cssText='display:block;opacity:.8;margin-top:7px';host.appendChild(desc)}
   desc.textContent=levels[profile].label;
