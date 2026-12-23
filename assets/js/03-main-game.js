@@ -13,24 +13,6 @@ const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(70,innerWidth/inne
 R.setPixelRatio(Math.min(devicePixelRatio,touch?1.5:2));R.setSize(innerWidth,innerHeight);document.body.prepend(R.domElement);
 scene.background=new THREE.Color(0x6fabe8);scene.fog=new THREE.Fog(0xa9cdf0,60,160);
 scene.add(cam);const hemi=new THREE.HemisphereLight(0xffffff,0x667788,.95);scene.add(hemi);const dl=new THREE.DirectionalLight(0xffffff,.55);dl.position.set(20,40,15);scene.add(dl);
-// ===== DACHEXPERT: HDRI ENVIRONMENT LIGHTING (bez zmiany mapy ani tła) =====
-(function(){
- try{
-  if(!THREE.RGBELoader || !THREE.EquirectangularReflectionMapping) return;
-  const hdriLoader=new THREE.RGBELoader();
-  hdriLoader.setDataType(THREE.UnsignedByteType);
-  hdriLoader.load('https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_09_1k.hdr',function(hdr){
-   try{
-    hdr.mapping=THREE.EquirectangularReflectionMapping;
-    scene.environment=hdr;
-    scene.environmentIntensity=1;
-    window.__DACHEXPERT_HDRI_READY=true;
-   }catch(e){console.warn('[DachEkspert] HDRI environment setup:',e);}
-  },undefined,function(err){
-   console.warn('[DachEkspert] HDRI nie zostało pobrane; pozostaje dotychczasowe oświetlenie.',err);
-  });
- }catch(e){console.warn('[DachEkspert] HDRI niedostępne; używam dotychczasowego oświetlenia.',e);}
-})();
 /* ===== USTAWIENIA GRAFICZNE ===== */
 const SETKEY='dachSet';
 function getSet(){try{return JSON.parse(localStorage.getItem(SETKEY))||{}}catch(e){return{}}}
