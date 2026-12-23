@@ -2815,19 +2815,28 @@ setPlayerChar(playerChar);
   };
   const oldFinish=window.finishNewGame;
   window.finishNewGame=function(){
-    /* Wygląd postaci nie może blokować rozpoczęcia gry, jeśli model personalizacji
-       nie jest jeszcze gotowy albo wystąpi błąd podczas przebudowy. */
-    try{if(typeof rebuildAppearance==='function')rebuildAppearance();}catch(err){console.warn('[DachEkspert] Pominięto odświeżenie wyglądu:',err);}
-    if(typeof oldFinish==='function')return oldFinish();
-    /* Awaryjny start – zachowuje wybraną postać, nawet gdy wcześniejszy handler nie istnieje. */
+    /* Najpierw odśwież wygląd; błąd personalizacji nie może przerwać startu. */
+    try{rebuildAppearance();}catch(err){console.warn('[DachEkspert] Błąd wyglądu postaci – start będzie kontynuowany:',err);}
+    let started=false;
     try{
+      if(typeof oldFinish==='function'){oldFinish();started=!!gameStarted;}
+    }catch(err){
+      console.error('[DachEkspert] Standardowy start gry zgłosił błąd:',err);
+    }
+    /* Uzupełnij stan startu także wtedy, gdy poprzedni handler wykonał się tylko częściowo. */
+    if(!started||!gameStarted){
       const byId=id=>document.getElementById(id);
       ['customMenu','driverMenu','mainMenu','setMenu'].forEach(id=>{const el=byId(id);if(el)el.style.display='none';});
-      gameStarted=true;document.body.classList.add('started');
-      if(typeof menuInGame==='function')menuInGame(true);
-      if(typeof setPlayerChar==='function')setPlayerChar(playerChar);
-      if(typeof toast==='function')toast('Gra rozpoczęta. Powodzenia!');
-    }catch(err){console.error('[DachEkspert] Nie udało się uruchomić gry:',err);}
+      gameStarted=true;
+      document.body.classList.add('started');
+      try{menuInGame(true);}catch(err){console.warn('[DachEkspert] Nie udało się odświeżyć przycisków HUD:',err);}
+      try{setPlayerChar(playerChar);}catch(err){console.warn('[DachEkspert] Nie udało się odświeżyć modelu postaci:',err);}
+      try{toast('Gra rozpoczęta. Powodzenia!');}catch(err){}
+    }
+    /* Ukryj wszystkie warstwy menu niezależnie od wyniku odświeżania HUD. */
+    ['customMenu','driverMenu','mainMenu'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});
+    document.body.classList.add('started');
+    gameStarted=true;
   };
   // Build selected character immediately, so the first game session also uses the chosen look.
   if(typeof playerChar!=='undefined')window.setPlayerChar(playerChar);
