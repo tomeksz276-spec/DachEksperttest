@@ -15,6 +15,7 @@
   ultra:{label:'Ultra – najwyższa jakość',scale:1.0,shadow:1,shadowQuality:2,view:0}
  };
  const saved=read();
+ let rendererLimit=Math.max(1,Math.min(6,Number(saved.rendererLimit)||2));
  let profile=saved.qualityProfile||((saved.quality===0)?'low':(saved.quality===1)?'medium':'high');
  if(!levels[profile])profile='medium';
  function apply(name){
@@ -30,9 +31,9 @@
    try{
     if(typeof R==='undefined'||!R||!R.setPixelRatio)return;
     const touch=('ontouchstart'in window)||navigator.maxTouchPoints>0;
-    const cap=touch?1.25:1.5;
-    const dpr=Math.min(window.devicePixelRatio||1,cap);
-    R.setPixelRatio(Math.max(.5,Math.min(cap,dpr*p.scale)));
+    const dpr=window.devicePixelRatio||1;
+    const effectiveLimit=Math.max(1,Math.min(6,Number(rendererLimit)||2));
+    R.setPixelRatio(Math.max(1,Math.min(effectiveLimit,dpr*p.scale)));
     R.setSize(window.innerWidth,window.innerHeight,false);
     if(typeof cam!=='undefined'&&cam){cam.aspect=window.innerWidth/Math.max(1,window.innerHeight);cam.updateProjectionMatrix()}
    }catch(e){console.warn('DX render scale:',e)}
@@ -41,6 +42,7 @@
   clearTimeout(window.__dxResizeTimer);
   window.__dxResizeTimer=setTimeout(resize,120);
   const out=$('dxQualityDescription');if(out)out.textContent=p.label;
+  const limitOut=$('dxRendererLimitValue');if(limitOut)limitOut.textContent=rendererLimit+'×';
  }
  window.setDXQualityProfile=apply;
  function build(){
@@ -49,6 +51,24 @@
   select.value=profile;
   select.onchange=()=>apply(select.value);
   const host=select.parentElement;
+  let limitRow=$('dxRendererLimitRow');
+  if(!limitRow){
+   limitRow=document.createElement('label');
+   limitRow.id='dxRendererLimitRow';
+   limitRow.style.cssText='display:block;margin:14px 0;padding:10px;border:1px solid rgba(255,255,255,.18);border-radius:9px';
+   limitRow.innerHTML='<b>Limit skalowania renderera:</b> <span id="dxRendererLimitValue"></span><select id="dxRendererLimit" class="setSelect" style="width:100%;margin-top:7px"></select><small style="display:block;opacity:.8;margin-top:5px">Wyższa wartość zwiększa ostrość obrazu, ale mocniej obciąża kartę graficzną. Maksymalny limit to 6×.</small>';
+   host.parentElement.insertBefore(limitRow,host.nextSibling);
+  }
+  const limitSelect=$('dxRendererLimit');
+  if(limitSelect){
+   limitSelect.innerHTML=[1,2,3,4,5,6].map(v=>'<option value="'+v+'">'+v+'×</option>').join('');
+   limitSelect.value=String(rendererLimit);
+   limitSelect.onchange=()=>{
+    rendererLimit=Math.max(1,Math.min(6,Number(limitSelect.value)||2));
+    save({rendererLimit});
+    apply(profile);
+   };
+  }
   let desc=$('dxQualityDescription');
   if(!desc){desc=document.createElement('small');desc.id='dxQualityDescription';desc.style.cssText='display:block;opacity:.8;margin-top:7px';host.appendChild(desc)}
   desc.textContent=levels[profile].label;
@@ -56,7 +76,7 @@
   const graphics=select.closest('.setGroup');
   if(graphics){
    [...graphics.children].forEach(el=>{
-    if(el===select.parentElement)return;
+    if(el===select.parentElement||el.id==='dxRendererLimitRow')return;
     if(el.querySelector&&el.querySelector('#setWindowMode'))return;
     if(el.id==='setWindowMode')return;
     el.hidden=true;
