@@ -105,5 +105,13 @@
  if(('ontouchstart'in window)||navigator.maxTouchPoints>0){
   if(profile==='ultra'||profile==='high')profile='medium';
  }
+ // Wymuś wybrany limit również wtedy, gdy główny silnik ponownie wywoła applyQuality()
+ // (np. po zmianie jakości, HD, rozmiaru okna lub pełnego ekranu).
+ // Wcześniejszy applyQuality() nadpisywał ustawienie limitami 1.5×/3×.
+ if(typeof R!=='undefined'&&R&&typeof R.setPixelRatio==='function'&&!R.__dxPixelRatioHook){
+  const nativeSetPixelRatio=R.setPixelRatio.bind(R);
+  R.setPixelRatio=function(){return nativeSetPixelRatio(Math.max(1,Math.min(6,Number(rendererLimit)||1)))};
+  R.__dxPixelRatioHook=true;
+ }
  apply(profile);
 })();
