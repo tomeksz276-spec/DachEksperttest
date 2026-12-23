@@ -117,7 +117,7 @@
  /* jasność odbić: pora dnia / jasność sceny + ustawienie użytkownika */
  var cur=-1;
  setInterval(function(){
-  var f=0;try{f=enabled()?Math.max(0,Math.min(1.1,hemi.intensity/1.0)):0}catch(e){f=enabled()?1:0}
+  var f=0;try{var q=Math.max(0,Math.min(3,Number((window.__SET||{}).reflectionQuality??2)));f=enabled()?Math.max(0,Math.min(1.1,hemi.intensity/1.0))*[0,.35,.7,1][q]:0}catch(e){f=enabled()?1:0}
   if(Math.abs(f-cur)<.004)return;cur=f;
   for(var i=0;i<tracked.length;i++){var m=tracked[i];m.envMapIntensity=m.userData.__rxEnv*f}},250);
  window.setReflex=function(v){try{window.__SET.reflex=v?1:0;saveSet()}catch(e){}cur=-1;
