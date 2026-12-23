@@ -96,7 +96,7 @@ box(.42,.03,14.4,0xf4f4f2,-10.6,2.77,.5);box(.42,.03,14.4,0xf4f4f2,-18.0,2.77,.5
 {const g=new THREE.Group(),k=.82;scene.children.slice(officeFrom).forEach(o=>g.add(o));g.scale.setScalar(k);g.position.set(-10.8*(1-k),0,.5*(1-k));scene.add(g)}
 /* ===== BIURO wg szkicu: wejście od placu (wschód), na wprost 2 biurka,
    po lewej 2 biurka przy oknie, po prawej 2 pomieszczenia: kuchnia (bliżej) i łazienka (w głębi) ===== */
-const OFFBL=[];
+const OFFBL=[],BL=[],RM=[];
 (function(){
 const H=2.3,WC=0xc9b9a3,EXT=0xb3b7bb,BR=0x4a2c1e,IN=0xf2eee6,FR=0xf4f4f2,GL=0x9fd0f0,PW=0xe9e4da;
 function mk(ax,c,a0,a1,inner,ops,t,col){t=t||.2;col=col||WC;ops=(ops||[]).slice().sort((p,q)=>p.a-q.a);
@@ -565,7 +565,7 @@ label('Gąsiory dachowe',lc,.34,cx,2.9,13.1)});
 for(let i=0;i<ns[j];i++){const y0=.13+i*.144;[-.3,0,.3].forEach(d=>box(1.2,.122,.1,PD,0,y0+.061,d,g));[-.5,-.25,0,.25,.5].forEach(d=>box(.14,.022,.8,PW,d,y0+.133,0,g))}}));
 label('Palety EURO','#6a4f2a',.3,-1.1,2.4,15.3)})();
 /* warsztat */
-box(6.5,.03,8.8,0x9b9b97,16.65,.14,15.0);label('BLACHARNIA – zaginarka dekarska','#a23a1f',.6,13.9,4.45,15.7);box(8.7,.03,9,0x9b9b97,15.95,.14,29);label('BLACHARNIA 2','#a23a1f',.6,11.1,4.45,29);const BL=[],RM=[];function room(x0,x1,z0,z1,dc,col,R,gx){const h=3.2,g=1.3,t=.15,add=(a,b,c,d)=>{const m=box(b-a,h,d-c,0xffffff,(a+b)/2,h/2,(c+d)/2);m.material=woodMat(Math.max(b-a,d-c)/1.3);RM.push([m,a,b,c,d,h]);BL.push([a,b,c,d])};if(z0>20){add(x0,x1-1.75,z0-t,z0+t);add(x1-.35,x1,z0-t,z0+t)}else if(R){add(x0,gx-g,z0-t,z0+t);add(gx+g,x1,z0-t,z0+t)}else add(x0,x1,z0-t,z0+t);if(R){add(x0,dc-g,z1-t,z1+t);add(dc+g,x1,z1-t,z1+t);add(x1-t,x1+t,z0,z1);BL.push([x0-t,x0+t,z0,z1])}else{add(x0,x1,z1-t,z1+t);add(x1-t,x1+t,z0,z1);add(x0-t,x0+t,z0,dc-g);add(x0-t,x0+t,dc+g,z1)}}room(13.4,19.9,10.6,19.4,18.5,0,1,16.5);
+box(6.5,.03,8.8,0x9b9b97,16.65,.14,15.0);label('BLACHARNIA – zaginarka dekarska','#a23a1f',.6,13.9,4.45,15.7);box(8.7,.03,9,0x9b9b97,15.95,.14,29);label('BLACHARNIA 2','#a23a1f',.6,11.1,4.45,29);function room(x0,x1,z0,z1,dc,col,R,gx){const h=3.2,g=1.3,t=.15,add=(a,b,c,d)=>{const m=box(b-a,h,d-c,0xffffff,(a+b)/2,h/2,(c+d)/2);m.material=woodMat(Math.max(b-a,d-c)/1.3);RM.push([m,a,b,c,d,h]);BL.push([a,b,c,d])};if(z0>20){add(x0,x1-1.75,z0-t,z0+t);add(x1-.35,x1,z0-t,z0+t)}else if(R){add(x0,gx-g,z0-t,z0+t);add(gx+g,x1,z0-t,z0+t)}else add(x0,x1,z0-t,z0+t);if(R){add(x0,dc-g,z1-t,z1+t);add(dc+g,x1,z1-t,z1+t);add(x1-t,x1+t,z0,z1);BL.push([x0-t,x0+t,z0,z1])}else{add(x0,x1,z1-t,z1+t);add(x1-t,x1+t,z0,z1);add(x0-t,x0+t,z0,dc-g);add(x0-t,x0+t,dc+g,z1)}}room(13.4,19.9,10.6,19.4,18.5,0,1,16.5);
 (function(){
 const x0=11.6,x1=20.3,z0=24.5,z1=33.5,h=3.2,t=.15,F=0xf2f2f2,gz=28,gg=1.3;
 const dg=.55,dh=2.05,xd=18.95;
