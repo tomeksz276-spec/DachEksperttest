@@ -2116,7 +2116,12 @@ function placeBus(q){bus.position.set(q[0],busGroundY(q[1]),q[1]);bus.rotation.y
 /* pas busa przesunięty z x=-8.6 na x=-9.2, żeby nie wjeżdżał w auta zaparkowane przy płocie (x>-8) */
 const BUS_IN=mkRoute([{line:[[50,63.5],[-5.2,63.5]]},{arc:[-5.2,59.5,4,Math.PI/2,Math.PI]},{line:[[-9.2,59.5],[-9.2,4.5]]},{arc:[-5.9,4.5,3.3,Math.PI,2*Math.PI]},{line:[[-2.6,4.5],[-2.6,8]]}]);
 const BUS_OUT=(()=>{const R2=7,D=6.6,al=Math.acos(1-D/(2*R2)),c1=[-2.6-R2,8],c2=[c1[0]+2*R2*Math.cos(al),c1[1]+2*R2*Math.sin(al)],ex=c2[0]-R2,ez=c2[1];
- return mkRoute([{arc:[c1[0],c1[1],R2,0,al]},{arc:[c2[0],c2[1],R2,al+Math.PI,Math.PI]},{line:[[ex,ez],[ex,59.5]]},{arc:[ex+4,59.5,4,Math.PI,Math.PI/2]},{line:[[ex+4,63.5],[50,63.5]]}])})();
+ /* Plynny luk S zamiast dwoch lukow z przeciwnymi stycznymi (powodowaly jazde wygladajaca jak cofanie).
+    Auto wyjezdza przodem: rusza do przodu, wykonuje szeroki skret i ustawia sie na pasie bramy. */
+ const P0=[-2.6,8],P1=[-2.6,13],P2=[ex,13],P3=[ex,ez],turn=[];
+ for(let i=0;i<=32;i++){const t=i/32,u=1-t;turn.push([u*u*u*P0[0]+3*u*u*t*P1[0]+3*u*t*t*P2[0]+t*t*t*P3[0],u*u*u*P0[1]+3*u*u*t*P1[1]+3*u*t*t*P2[1]+t*t*t*P3[1]])}
+ const segs=[];for(let i=1;i<turn.length;i++)segs.push({line:[turn[i-1],turn[i]]});
+ return mkRoute([...segs,{line:[[ex,ez],[ex,59.5]]},{arc:[ex+4,59.5,4,Math.PI,Math.PI/2]},{line:[[ex+4,63.5],[50,63.5]]}])})();
 
 
 const tir=new THREE.Group();
