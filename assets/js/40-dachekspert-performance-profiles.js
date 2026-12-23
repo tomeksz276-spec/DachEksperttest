@@ -75,27 +75,37 @@
   let desc=$('dxQualityDescription');
   if(!desc){desc=document.createElement('small');desc.id='dxQualityDescription';desc.style.cssText='display:block;opacity:.8;margin-top:7px';host.appendChild(desc)}
   desc.textContent=levels[profile].label;
-  // W sekcji Grafika zostawiamy profil jakości i pełny ekran.
+  // Nie ukrywamy istniejących ustawień grafiki ani trybu ekranu.
   const graphics=select.closest('.setGroup');
   if(graphics){
-   [...graphics.children].forEach(el=>{
-    if(el===select.parentElement||el.id==='dxRendererLimitRow')return;
-    if(el.querySelector&&el.querySelector('#setWindowMode'))return;
-    if(el.id==='setWindowMode')return;
-    el.hidden=true;
-   });
-   graphics.querySelectorAll('label,div').forEach(el=>{
-    if(el.querySelector&&el.querySelector('#setWindowMode'))el.hidden=false;
-   });
+   let advanced=$('dxAdvancedGraphics');
+   if(!advanced){
+    advanced=document.createElement('div');advanced.id='dxAdvancedGraphics';
+    advanced.style.cssText='display:grid;gap:11px;margin:14px 0;padding:12px;border:1px solid rgba(255,255,255,.2);border-radius:10px';
+    const make=(id,title,options,fn)=>{const w=document.createElement('label');w.style.cssText='display:block;font-size:14px';w.innerHTML='<b>'+title+'</b>';const s=document.createElement('select');s.id=id;s.className='setSelect';s.style.cssText='width:100%;margin-top:6px';s.innerHTML=options.map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join('');s.onchange=()=>fn(s.value);w.appendChild(s);advanced.appendChild(w);return s};
+    const makeToggle=(id,title,fn)=>{const w=document.createElement('label');w.style.cssText='display:flex;gap:9px;align-items:center;font-size:14px';const s=document.createElement('input');s.type='checkbox';s.id=id;s.onchange=()=>fn(s.checked);w.appendChild(s);w.appendChild(document.createTextNode(title));advanced.appendChild(w);return s};
+    make('dxTextureQuality','Tekstury – jakość',[['0','Niska'],['1','Średnia'],['2','Wysoka'],['3','Ultra']],v=>window.setTextureQuality&&window.setTextureQuality(v));
+    make('dxShadowQuality','Cienie – jakość',[['0','Niska'],['1','Średnia'],['2','Wysoka']],v=>window.setShadowQuality&&window.setShadowQuality(v));
+    makeToggle('dxShadowEnabled','Włącz cienie',v=>window.setShadow&&window.setShadow(v));
+    makeToggle('dxAO','Ambient Occlusion',v=>window.setAmbientOcclusion&&window.setAmbientOcclusion(v));
+    make('dxReflectionQuality','Odbicia',[['0','Wyłączone'],['1','Niskie'],['2','Średnie'],['3','Wysokie']],v=>window.setReflectionQuality&&window.setReflectionQuality(v));
+    make('dxAA','Antyaliasing',[['off','Wyłączony'],['on','FXAA / wygładzanie przeglądarki']],v=>window.setAntialiasQuality&&window.setAntialiasQuality(v));
+    make('dxLighting','Oświetlenie',[['0','Naturalne'],['1','Wysokie'],['2','Ultra']],v=>window.setLighting&&window.setLighting(v));
+    make('dxBloom','Bloom',[['0','Wyłączony'],['1','Delikatny'],['2','Mocny']],v=>window.setBloomQuality&&window.setBloomQuality(v));
+    const note=document.createElement('small');note.id='dxAANote';note.style.cssText='opacity:.75';note.textContent='Antyaliasing: zmiana może wymagać ponownego uruchomienia gry.';advanced.appendChild(note);
+    const limitRowNow=$('dxRendererLimitRow');if(limitRowNow)limitRowNow.after(advanced);else select.parentElement.after(advanced);
+   }
+   const savedNow=read();
+   const setVal=(id,v)=>{const e=$(id);if(e)e.value=String(v)};
+   setVal('dxTextureQuality',savedNow.textureQuality??2);
+   setVal('dxShadowQuality',savedNow.shadowQuality??1);
+   setVal('dxReflectionQuality',savedNow.reflectionQuality??2);
+   setVal('dxAA',savedNow.antialias??'on');
+   setVal('dxLighting',savedNow.lighting??0);
+   setVal('dxBloom',savedNow.bloom??1);
+   const sh=$('dxShadowEnabled');if(sh)sh.checked=!!savedNow.shadow;
+   const ao=$('dxAO');if(ao)ao.checked=savedNow.ao!==0;
   }
-  const screen=$('setWindowMode');
-  if(screen){
-   let p=screen.parentElement;
-   while(p&&p!==graphics){p.hidden=false;p=p.parentElement}
-   const wrap=screen.closest('div');if(wrap)wrap.hidden=false;
-  }
-  // Usuń pustą przestrzeń po ukrytych kontrolkach.
-  menu.querySelectorAll('.setGroup').forEach(g=>{if(g!==graphics&&g.textContent.toLowerCase().includes('grafika'))return});
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build,{once:true});else build();
  const oldOpen=window.openSetMenu;
