@@ -985,6 +985,7 @@ colBox(cx,cz,ang,Lb+.6,-.6,.85)}
 
 /* blacharnia 2: obrocone o 90°, jedna za druga wzdluz osi wejscia (x): gietarka od strony biura, na koncu gilotyna; fronty do wejscia */
 gietarka(13.6,28.5,Math.PI);gilotyna(15.9,28.5,Math.PI);
+})(); // zamknięcie sekcji Blacharni 1/2 — dalsza logika gry musi być dostępna dla pozostałych skryptów
 
 /* ===== HALA – MAGAZYN WEWNĘTRZNY ===== */
 const DZ=3,HX0=13.2,HX1=23.8,HZ0=-18.9,HZ1=.9,HC=18.5,EH=3.9,RH=6.4,inHall=(x,z)=>x>HX0&&x<HX1&&z>HZ0+DZ&&z<HZ1+DZ;
@@ -5987,4 +5988,3 @@ window.renderCharacterSkills=function(){
  root.querySelectorAll('button[data-skill]').forEach(btn=>btn.addEventListener('click',()=>addCharacterSkill(btn.dataset.skill)));
 };
 
-})();
