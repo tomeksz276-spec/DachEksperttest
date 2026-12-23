@@ -1678,7 +1678,7 @@ function customerTalk(o,msg){
 /* Zadania pracowników – trasy zapętlone, zamiast losowego błądzenia. */
 const WORK_ROUTES={
  Wojtek:[{x:11.25,z:20.9,act:'Pobiera rynny z regału'},{x:11.25,z:22.2,act:'Kompletuje rynny'},{x:18.8,z:15.9,act:'Dostarcza rynny do blacharni'}],
- Grzegorz:[{x:11.25,z:22.2,act:'Odbiera przygotowany towar'},{x:14.2,z:27.5,act:'Przenosi towar na stanowisko'},{x:17.9,z:27.2,act:'Odkłada towar w blacharni'}],
+ Grzegorz:[{x:11.25,z:22.2,act:'Sprawdza przygotowany towar'},{x:14.2,z:27.5,act:'Przenosi towar na stanowisko'},{x:17.9,z:27.2,act:'Odkłada towar w blacharni'}],
  Czesław:[{x:22.7,z:29.5,act:'Sprawdza towar na placu'},{x:22.4,z:26.9,act:'Przenosi materiały'},{x:21.4,z:29.5,act:'Wraca na stanowisko'}]
 };
 
@@ -5807,7 +5807,7 @@ const OPEL_DATA=window.__OPEL_DATA;
 })();
 function szcPark(){SZC.on=true;SZC.car.driving=false;SZC.car.rig.visible=true;SZC.car.rig.position.set(SZC.x,0,SZC.z);SZC.car.rig.rotation.y=Math.PI;if(BL.indexOf(SZC.bl)<0)BL.push(SZC.bl)}
 function szcAway(){SZC.on=false;SZC.go=false;SZC.car.driving=false;SZC.car.rig.visible=false;const i=BL.indexOf(SZC.bl);if(i>=0)BL.splice(i,1)}
-const SZY_PATH=[[-11.6,38.5,0],[-9.0,33,0],[-9.0,10,0]];
+const SZY_PATH=[[-11.6,38.5,0],[-9.0,33,0],[-9.0,10,0],[-10.15,-14.5,0],[-11.3,-14.5,0],[-13.8,-12.4,5],[-11.3,-14.5,0],[-10.15,-14.5,0],[-9.0,10,0]];
 function szymonTick(dt){
  if(!SZY||!B.started)return;
  const o=SZY.o;
