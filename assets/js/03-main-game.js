@@ -617,7 +617,7 @@ const leaf=new THREE.Mesh(new THREE.BoxGeometry(lw,dhL,.05),[gm,gm,gm,gm,gm,dm])
 label('Drzwi (E)','#444',.12,xd,2.72,z0-.34);
 const dBL=[xa,xb,z0-t,z0+t];BL.push(dBL);
 let open=0,ang=0,sv=null;
-(function tick(){const target=open?-1.5:0;ang+=(target-ang)*.15;if(Math.abs(target-ang)<.002)ang=target;G.rotation.y=ang;requestAnimationFrame(tick)})();
+(window.__ANIM=window.__ANIM||[]).push(function(dt){const target=open?-1.5:0;ang+=(target-ang)*Math.min(1,dt*9);if(Math.abs(target-ang)<.002)ang=target;G.rotation.y=ang});
 window.__door2=function(P){if(Math.hypot(P.x-(G.position.x-.5575),P.z-z0)>2.3)return false;
 open=!open;if(open){sv=dBL.slice();dBL[0]=dBL[1]=dBL[2]=dBL[3]=0;toast('Drzwi otwarte.')}else{if(sv){for(let i=0;i<4;i++)dBL[i]=sv[i]}toast('Drzwi zamkniete.')}return true};
 window.__door2Auto=function(w){if(w===open)return;open=w;if(open){sv=dBL.slice();dBL[0]=dBL[1]=dBL[2]=dBL[3]=0}else{if(sv){for(let i=0;i<4;i++)dBL[i]=sv[i]}}};
@@ -634,7 +634,7 @@ add(x1-t,x1+t,z0,dz-dg,0,h);add(x1-t,x1+t,dz+dg,z1,0,h);add(x1-t,x1+t,dz-dg,dz+d
 {const w=2*dg-.07,piv=new THREE.Group(),wood=0x6b4a2f; piv.position.set(x1,0,dz+dg);scene.add(piv);(window.__DYN=window.__DYN||[]).push(piv);
  const leaf=box(.055,2.48,w,wood,0,1.24,-w/2,piv);/* skrzydło sięga aż do nadproża (2,5 m) – bez przerwy u góry i przy ościeżnicy */box(.07,.05,.12,0xd8d8d8,.06,1.05,-w+.12,piv);
  const doorBL=[x1-.13,x1+.13,dz-dg,dz+dg];doorBL.auto=1;/* postaciom otwiera się samo: nie blokuje wyznaczania trasy */BL.push(doorBL);let opened=false,ang=0;
- (function animateGebelsDoor(){const target=opened?-Math.PI/2:0;ang+=(target-ang)*.16;if(Math.abs(target-ang)<.002)ang=target;piv.rotation.y=ang;requestAnimationFrame(animateGebelsDoor)})();
+ (window.__ANIM=window.__ANIM||[]).push(function(dt){const target=opened?-Math.PI/2:0;ang+=(target-ang)*Math.min(1,dt*9.6);if(Math.abs(target-ang)<.002)ang=target;piv.rotation.y=ang});
  window.__gebelsDoorAuto=function(w){if(w===opened)return;opened=w;if(w)doorBL.fill(0);else{doorBL[0]=x1-.13;doorBL[1]=x1+.13;doorBL[2]=dz-dg;doorBL[3]=dz+dg}};
  const nearD=P=>Math.hypot(P.x-x1,P.z-dz)<=2.3;
  (window.__leafs=window.__leafs||[]).push(()=>[x1,dz+dg,x1-w*Math.sin(piv.rotation.y),dz+dg-w*Math.cos(piv.rotation.y)]);
@@ -1815,7 +1815,7 @@ function workerGo(w,dt,mult){
  if(w.stuck>2&&!(w.name==='Szymon'&&typeof SZ!=='undefined'&&SZ.ph!=='idle'))workerTarget(w);
  return false;
 }
-WK.forEach((w,i)=>{w.name=['Szymon','Wojtek','Grzegorz','Czesław'][i];{w.o.scale.multiplyScalar(.88);/* wszyscy czterej pracownicy w tej samej, mniejszej skali */w.o.userData.__doorHeightFix=1;}w.taskIndex=-1;w.wait=0;w.task=i===0?'Obsługuje giętarkę':'Przygotowuje się do pracy';if(i>0)workerTarget(w);
+WK.forEach((w,i)=>{w.name=['Szymon','Wojtek','Grzegorz','Czesław'][i];{w.o.scale.multiplyScalar(.88);/* wszyscy czterej pracownicy w tej samej, mniejszej skali */w.o.userData.__doorHeightFix=1;}w.taskIndex=-1;w.wait=0;w.task=i===0?'Obsługuje giętarkę':'Przygotowuje się do pracy';if(i>0)workerTarget(w);if(w.name==='Grzegorz')setCarry(w.o,null);
  if(false&&w.name=='Grzegorz'){var _wg=w;loadWorkerGLB('grandpa',function(){return null}).then(function(g){if(g&&_wg.o&&_wg.o.parent===scene){scene.add(g);label('Grzegorz','#2a4a2a',.4,0,2.05,0,g);g.position.copy(_wg.o.position);g.rotation.y=_wg.o.rotation.y;g.userData.ph=_wg.o.userData.ph;g.userData.glb=1;scene.remove(_wg.o);disposeObj(_wg.o);_wg.o=g}})}});
 /* jednakowy wzrost klientów i pracowników + stopy na podłodze */
 setTimeout(function(){
@@ -3134,14 +3134,14 @@ window.__piec=function(P){if(!inR(P))return false;
  return true};
 window.__piecHint=function(P){return inR(P)?(lit?'Piec na drewno · [E] ZGAŚ':'Piec na drewno · [E] ROZPAL'):''};
 const PIECO=window.__PIEC={get lit(){return lit},x:OX,y:GY,z:OZ,setLit:setLit,light:light,forceDoor:false,boost:1};
-(function loop(){requestAnimationFrame(loop);const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;
+(window.__ANIM=window.__ANIM||[]).push(function(dt){const now=performance.now();
  if(PIECO.forceDoor)doorT=.4;if(doorT>0)doorT-=dt;const tg=doorT>0?1.35:0;doorA+=(tg-doorA)*Math.min(1,dt*7);Dg.rotation.y=-doorA;
  coals.visible=lit&&doorA>.4;
  light.intensity=lit?(1.15+Math.sin(now*.021)*.25+Math.sin(now*.047)*.15)*PIECO.boost:0;
  if(lit){const f=.85+Math.sin(now*.03)*.15;coals.material.color.setRGB(1,.35+.2*f,.06);emit-=dt;if(emit<=0){emit=.2;const p=puffs.find(q=>q.t<0);if(p){p.t=0;p.s.position.set(OX-.06+(Math.random()-.5)*.06,GY+2.55,OZ+(Math.random()-.5)*.06);p.s.visible=true}}
   crk-=dt;if(crk<=0){crk=.35+Math.random()*.7;if(Math.hypot(P.x-OX,P.z-OZ)<9)tone(200+Math.random()*500,.035,'square',.018)}}
  puffs.forEach(p=>{if(p.t<0)return;p.t+=dt;const k=p.t/p.life;if(k>=1){p.t=-1;p.s.visible=false;return}
-  p.s.position.y+=dt*(.5+.25*k);p.s.position.x+=dt*(.1+.25*k);p.s.scale.setScalar(.28+k*1.5);p.s.material.opacity=.55*(1-k)*Math.min(1,p.t*3)})})();
+  p.s.position.y+=dt*(.5+.25*k);p.s.position.x+=dt*(.1+.25*k);p.s.scale.setScalar(.28+k*1.5);p.s.material.opacity=.55*(1-k)*Math.min(1,p.t*3)})});
 }catch(e){try{console.error('piec',e)}catch(_){}}})();
 
 /* kolizja gracza ze skrzydłami drzwi – liczona z ich aktualnego położenia (zamknięte i otwarte) */
