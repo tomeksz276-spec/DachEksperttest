@@ -2129,24 +2129,55 @@ function newVan(){
    else if(/ford_mondeo_2006/.test(file)){targetLen=4.8;targetHeight=1.5;targetWidth=1.82}
    else if(/hino_dutro/.test(file)){targetLen=5.8;targetHeight=2.65;targetWidth=2.15}
    else if(/chevrolet_jumbo_truck/.test(file)){targetLen=6.2;targetHeight=2.8;targetWidth=2.3}
-   var bb=new THREE.Box3().setFromObject(sc);
+   /* Normalizacja modeli klientów: pomijamy pomocnicze płaszczyzny/cienie/kolizje,
+      ustawiamy dłuższą oś wzdłuż jazdy, dopasowujemy gabaryty i sadzamy auto na ziemi. */
+   sc.updateMatrixWorld(true);
+   const ignored=/(ground|floor|plane|shadow|collision|collider|proxy|bounds|bounding|renderbox|light|camera)/i;
+   const vehicleMeshes=[];
+   sc.traverse(function(o){
+    if(!o.isMesh)return;
+    if(ignored.test((o.name||"")+" "+(o.parent&&o.parent.name||""))){o.visible=false;return;}
+    if(!o.geometry)return;
+    if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
+    if(o.geometry.boundingBox)vehicleMeshes.push(o);
+   });
+   function vehicleBounds(root,meshes){
+    root.updateMatrixWorld(true);
+    const out=new THREE.Box3();
+    meshes.forEach(function(m){if(m.visible){out.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld))}});
+    return out;
+   }
+   var bb=vehicleBounds(sc,vehicleMeshes);
+   if(bb.isEmpty())bb.setFromObject(sc);
    var size=bb.getSize(new THREE.Vector3());
-   /* Ujednolicenie osi: dluzszy wymiar ustawiamy wzdluz kierunku jazdy. */
    if(size.x>size.z){
-    sc.rotation.y=-Math.PI/2;
+    sc.rotation.y+=Math.PI/2;
     sc.updateMatrixWorld(true);
-    bb.setFromObject(sc);
+    bb=vehicleBounds(sc,vehicleMeshes);
     size=bb.getSize(new THREE.Vector3());
    }
-   var modelLen=Math.max(size.x,size.z);
-   /* Każdy model klienta dopasowujemy osobno do długości, szerokości i wysokości.
-      Sama normalizacja długości zostawiała część modeli nienaturalnie wysokich lub szerokich. */
-   var kx=targetWidth/Math.max(.1,size.x),ky=targetHeight/Math.max(.1,size.y),kz=targetLen/Math.max(.1,size.z);
+   var modelWidth=Math.max(.1,size.x),modelHeight=Math.max(.1,size.y),modelLen=Math.max(.1,size.z);
+   var kx=targetWidth/modelWidth,ky=targetHeight/modelHeight,kz=targetLen/modelLen;
    sc.scale.set(kx,ky,kz);
-   sc.position.set(-(bb.max.x+bb.min.x)*.5*kx,-bb.min.y*ky+.02,-(bb.max.z+bb.min.z)*.5*kz);
+   sc.updateMatrixWorld(true);
+   bb=vehicleBounds(sc,vehicleMeshes);
+   var center=bb.getCenter(new THREE.Vector3());
+   sc.position.x-=center.x;
+   sc.position.z-=center.z;
+   sc.position.y+=.035-bb.min.y;
    sc.userData.noDispose=1;
    try{stripVanDoors(sc);if(window.VAN_HIDE)sc.traverse(m=>{if(m.isMesh&&window.VAN_HIDE.test(m.name||''))m.visible=false})}catch(e){}
-   bus.add(sc);try{busPlates()}catch(e){console.warn("tablica busa:",e)}
+   bus.add(sc);
+   /* Tablice mocowane bezpośrednio przy zderzakach, bez raycastu poza autem. */
+   const plateTex=busPlateTex(busPlateText());
+   const finalBox=vehicleBounds(sc,vehicleMeshes);
+   [-1,1].forEach(function(side){
+    const p=new THREE.Mesh(new THREE.PlaneGeometry(.38,.085),new THREE.MeshBasicMaterial({map:plateTex,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2}));
+    p.position.set(0,finalBox.min.y+.48,side>0?finalBox.max.z+.012:finalBox.min.z-.012);
+    p.rotation.y=side>0?0:Math.PI;
+    p.name="tablica_klienta";
+    bus.add(p);
+   });
    label("AUTO KLIENTA","#35506b",.42,0,2.8,0,bus);
   }else{
    var i;do{i=ri(0,VANS.length-1)}while(i===vanLast&&VANS.length>1);vanLast=i;buildVan(VANS[i]);
