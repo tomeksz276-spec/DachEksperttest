@@ -17,15 +17,26 @@ scene.add(cam);const hemi=new THREE.HemisphereLight(0xffffff,0x667788,.95);scene
 const SETKEY='dachSet';
 function getSet(){try{return JSON.parse(localStorage.getItem(SETKEY))||{}}catch(e){return{}}}
 function saveSet(){try{localStorage.setItem(SETKEY,JSON.stringify(window.__SET))}catch(e){}}
-window.__SET=Object.assign({shadow:0,quality:(touch?1:2),view:0,platform:'auto',shadowQuality:1,fog:1,exposure:100,lighting:0,windowMode:'windowed',resolution:'native'},getSet());
+window.__SET=Object.assign({shadow:0,quality:(touch?1:2),view:0,platform:'auto',shadowQuality:1,fog:1,exposure:100,lighting:0,windowMode:'windowed',resolution:'native',hdMode:0},getSet());
+function applyHDTextures(root){
+ try{
+  const maxAniso=R.capabilities.getMaxAnisotropy();
+  (root||scene).traverse(o=>{if(!o.isMesh||!o.material)return;
+   const mats=Array.isArray(o.material)?o.material:[o.material];
+   mats.forEach(m=>{if(!m)return;['map','normalMap','roughnessMap','metalnessMap','aoMap','emissiveMap','alphaMap','bumpMap'].forEach(k=>{const t=m[k];if(t&&t.isTexture){t.anisotropy=window.__SET.hdMode?maxAniso:Math.min(8,maxAniso);t.needsUpdate=true;}})});
+  });
+ }catch(e){}
+}
 function applyQuality(){
- const d=Math.min(devicePixelRatio||1,2),qualityScale=window.__SET.quality==0?0.7:window.__SET.quality==1?0.85:1;
+ const hd=!!window.__SET.hdMode;
+ const d=Math.min(devicePixelRatio||1,hd?3:2),qualityScale=window.__SET.quality==0?0.7:window.__SET.quality==1?0.85:1;
  const base=window.__SET.resolution||'native';
  let w=innerWidth,h=innerHeight;
  if(base!=='native'){w=Math.min(innerWidth,Number(base));h=Math.round(w/(innerWidth/Math.max(1,innerHeight)));}
- const pr=(base==='native'?d:1)*qualityScale;
- R.setPixelRatio(Math.max(.5,Math.min(pr,1.5)));
+ const pr=(base==='native'?d:Math.min(d,Number(base)/Math.max(1,innerWidth)))*qualityScale;
+ R.setPixelRatio(Math.max(.5,Math.min(pr,hd?3:1.5)));
  R.setSize(w,h,false);R.domElement.style.width='100%';R.domElement.style.height='100%';
+ if(hd)applyHDTextures(scene);
 }
 function applyRenderDistance(){cam.far=window.__SET.view?140:300;cam.updateProjectionMatrix();if(scene.fog){scene.fog.far=window.__SET.view?90:160;scene.fog.near=window.__SET.view?40:60}}
 function applyShadows(){const on=!!window.__SET.shadow;R.shadowMap.enabled=on;dl.castShadow=on;if(on){const sm=[512,1024,2048][Math.max(0,Math.min(2,window.__SET.shadowQuality|0))];dl.shadow.mapSize.set(sm,sm);dl.shadow.camera.left=-50;dl.shadow.camera.right=50;dl.shadow.camera.top=50;dl.shadow.camera.bottom=-50;dl.shadow.camera.far=140;dl.shadow.bias=-0.0004;dl.shadow.camera.updateProjectionMatrix();if(!window.__shadowed){window.__shadowed=1}scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})}}
@@ -39,6 +50,7 @@ async function turnScreen(o){try{if(!o){screen.orientation.unlock();return}if(!d
 function applySettings(){applyPlatform();applyQuality();applyRenderDistance();applyShadows();applyVisualEffects()}
 window.setShadow=v=>{window.__SET.shadow=v?1:0;applyShadows();saveSet()};
 window.setQuality=v=>{window.__SET.quality=+v;applyQuality();applyShadows();saveSet()};
+window.setHDMode=v=>{window.__SET.hdMode=v?1:0;applyQuality();saveSet();};
 window.setView=v=>{window.__SET.view=+v;applyRenderDistance();applyVisualEffects();saveSet()};
 window.setShadowQuality=v=>{window.__SET.shadowQuality=+v;applyShadows();saveSet()};
 window.setFog=v=>{window.__SET.fog=v?1:0;applyVisualEffects();saveSet()};
@@ -70,7 +82,7 @@ document.addEventListener('fullscreenchange',()=>{
 window.setPlatform=v=>{const o=v==='phone-v'?'v':v==='phone-h'?'h':'';if(o)v='phone';window.__SET.orient=o;if(touch)turnScreen(o);window.__SET.platform=v;if(v==='phone'){window.__SET.quality=Math.min(window.__SET.quality,1);window.__SET.shadow=0;window.__SET.view=1;if(window.setPhoneControls)window.setPhoneControls(true);if(window.setPhoneIcons)window.setPhoneIcons(true);}else if(v==='pc'){window.__SET.quality=Math.max(window.__SET.quality,1);window.__SET.view=0;if(window.setPhoneControls)window.setPhoneControls(false);}else{const isPhone=('ontouchstart' in window)||navigator.maxTouchPoints>0;if(window.setPhoneControls)window.setPhoneControls(isPhone);}applySettings();syncSetUI()};
 window.openSetMenu=()=>{$('setMenu').style.display='block';syncSetUI()};
 window.closeSetMenu=()=>{$('setMenu').style.display='none'};
-function syncSetUI(){$('setShadow').checked=!!window.__SET.shadow;$('setQuality').value=window.__SET.quality;$('setView').value=window.__SET.view;$('setResolution').value=window.__SET.resolution||'native';$('setWindowMode').value=document.fullscreenElement?'fullscreen':(window.__SET.windowMode||'windowed');$('setPlatform').value=window.__SET.platform==='phone'?'phone-'+(window.__SET.orient||(innerWidth>innerHeight?'h':'v')):window.__SET.platform||'auto';$('setShadowQuality').value=window.__SET.shadowQuality??1;$('setFog').checked=!!window.__SET.fog;$('setExposure').value=window.__SET.exposure||100;$('exposureLabel').textContent=(window.__SET.exposure||100)+'%';$('setLighting').value=window.__SET.lighting??0;$('platformHelp').textContent=window.__SET.platform==='phone'?'Układ dotykowy i oszczędniejsze ustawienia grafiki.':window.__SET.platform==='pc'?'Układ komputerowy i pełniejsze ustawienia grafiki.':'Urządzenie wykrywane automatycznie.'}
+function syncSetUI(){$('setShadow').checked=!!window.__SET.shadow;$('setHDMode').checked=!!window.__SET.hdMode;$('setQuality').value=window.__SET.quality;$('setView').value=window.__SET.view;$('setResolution').value=window.__SET.resolution||'native';$('setWindowMode').value=document.fullscreenElement?'fullscreen':(window.__SET.windowMode||'windowed');$('setPlatform').value=window.__SET.platform==='phone'?'phone-'+(window.__SET.orient||(innerWidth>innerHeight?'h':'v')):window.__SET.platform||'auto';$('setShadowQuality').value=window.__SET.shadowQuality??1;$('setFog').checked=!!window.__SET.fog;$('setExposure').value=window.__SET.exposure||100;$('exposureLabel').textContent=(window.__SET.exposure||100)+'%';$('setLighting').value=window.__SET.lighting??0;$('platformHelp').textContent=window.__SET.platform==='phone'?'Układ dotykowy i oszczędniejsze ustawienia grafiki.':window.__SET.platform==='pc'?'Układ komputerowy i pełniejsze ustawienia grafiki.':'Urządzenie wykrywane automatycznie.'}
 applySettings();
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();applyQuality()});
 const M=c=>new THREE.MeshLambertMaterial({color:c});
