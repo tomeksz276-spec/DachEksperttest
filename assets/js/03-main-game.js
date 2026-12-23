@@ -486,22 +486,19 @@ else if(k=='kontrlaty')for(i=0;i<4;i++)for(j=0;j<3;j++)box(3,.1,.08,0xd9b87a,0,.
 else if(k=='rynna'){for(i=0;i<4;i++){const m=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,3,10,1,true,0,Math.PI),new THREE.MeshLambertMaterial({color:0xaab2b8,side:2}));m.rotation.z=Math.PI/2;m.position.set(0,.5,-.5+i*.35);g.add(m)}for(i=0;i<3;i++)cyl(.1,2.6,0x7b8389,0,.9,-.3+i*.3,g,0,Math.PI/2)}
 else if(k=='haki'){box(3,.3,1.2,0x6a5a3a,0,.3,0,g);for(i=0;i<10;i++){const m=new THREE.Mesh(new THREE.ConeGeometry(.12,.4,6),M(0x999b9d));m.position.set(-1.3+i*.29,.65,(i%2)*.4-.2);g.add(m)}}g.userData.items=g.children.slice(n0).filter(m=>m.isMesh)}
 function shelfItems(root){const a=[];root.traverse(o=>{if(o.userData.items)o.children.forEach(m=>{if(m.isMesh)a.push(m)})});return a}
-/* Dwa regały na arkusze blachy obok magazynu – stalowa konstrukcja jak na zdjęciu referencyjnym. */
+/* Dwa regały na arkusze blachy – zastępują dotychczasowe stojaki RAL 7016 i RAL 8017 w ich miejscu obok magazynu. */
 (function(){
   function sheetRack(k,x,z,sheetColor){
     const g=new THREE.Group();
-    g.position.set(x,0,z);
-    g.rotation.y=Math.PI/2;
+    g.position.set(x,.0,z);
     scene.add(g);
     const steel=0x747d84, dark=0x505960, items=[];
-    /* podstawa i cztery mocne słupy */
     box(3.55,.14,1.52,0x555d63,0,.12,0,g);
     [-1.7,1.7].forEach(px=>[-.68,.68].forEach(pz=>{
       box(.10,2.55,.10,steel,px,1.42,pz,g);
       box(.13,.12,.13,dark,px,.24,pz,g);
       box(.13,.12,.13,dark,px,2.67,pz,g);
     }));
-    /* poprzeczki i półki na czterech wysokościach */
     const levels=[.38,1.08,1.78,2.43];
     levels.forEach((y,i)=>{
       box(3.42,.09,.09,dark,0,y,-.68,g);
@@ -509,22 +506,16 @@ function shelfItems(root){const a=[];root.traverse(o=>{if(o.userData.items)o.chi
       box(.09,.09,1.36,steel,-1.62,y,0,g);
       box(.09,.09,1.36,steel,1.62,y,0,g);
       if(i<3){
-        const sheet=box(3.12,.075,1.20,sheetColor,0,y+.105,0,g);
-        items.push(sheet);
-        /* cienkie krawędzie pakietu arkuszy */
-        for(let n=1;n<4;n++){
-          const edge=box(3.10,.018,1.18,i%2?0x9aa2a7:0x858e94,0,y+.105+n*.018,0,g);
-          items.push(edge);
-        }
+        items.push(box(3.12,.075,1.20,sheetColor,0,y+.105,0,g));
+        for(let n=1;n<4;n++)items.push(box(3.10,.018,1.18,i%2?0x9aa2a7:0x858e94,0,y+.105+n*.018,0,g));
       }
     });
-    /* górne zabezpieczenie regału */
     box(3.48,.08,.08,steel,0,2.68,-.68,g);
     box(3.48,.08,.08,steel,0,2.68,.68,g);
-    Z.push({k,x,z,r:3.8,kind:'shelf',items});
+    Z.push({k,x,z,r:2.6,kind:'shelf',items});
   }
-  sheetRack('f7016',27.4,8,0x555e66);
-  sheetRack('f8017',27.4,12,0x765044);
+  sheetRack('f7016',3.0,13.1,0x555e66);
+  sheetRack('f8017',7.0,13.1,0x765044);
 })();
 [['papa',11.2,-2,'#444',0,1],['papa',11.2,-.4,'#444',0,0],['papa',11.2,1.2,'#444',0,0],['papa',11.2,2.8,'#444',0,0]].forEach(([k,x,z,c,r,lb])=>{
 const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=r?Math.PI/2:0;scene.add(g);
@@ -557,12 +548,7 @@ label('Palety EURO','#6a4f2a',.3,-1,2.2,z)})})();
 [-.1,1.05].forEach(dy=>{const g=new THREE.Group();g.position.y=dy;g.scale.z=.7;G.add(g);goods('rynna',g)});
 Z.push({k:'rynna',x:RX,z,r:3.2,kind:'shelf',items:shelfItems(G)})});
 label(N.rynna,'#7b8389',.34,RX,3.0,17.0);
-const B=new THREE.Group();B.position.set(5.0,.13,13.1);scene.add(B);
-[[-1.7,-.3],[-1.7,.3],[0,-.3],[0,.3],[1.7,-.3],[1.7,.3]].forEach(([x,d])=>box(.08,2.3,.08,0x6a7077,x,1.15,d,B));
-[.1,1.15,2.25].forEach(y=>box(3.6,.07,.75,0x6a7077,0,y,0,B));
-const BI={};[['f7016',-.12],['f8017',.93],['f9005',2.03]].forEach(([k,dy])=>{const g=new THREE.Group();g.position.y=dy;g.scale.z=.55;B.add(g);goods(k,g);BI[k]=g.userData.items||[]});
-label('Regał z blachami','#4a525a',.34,5.0,2.9,13.1);
-[[4.2,'f7016'],[5.0,'f8017'],[5.8,'f9005']].forEach(([x,k])=>Z.push({k,x,z:13.1,r:1.5,kind:'shelf',items:BI[k]}))})();
+/* Usunięto dawny stojak z blachami RAL 7016/8017/9005 – zastępują go dwa nowe regały powyżej. */})();
 /* 2 regaly z gasiorami (obok regalu z blachami, od strony wozka widlowego) */
 (function(){const geo=new THREE.CylinderGeometry(.12,.12,.46,10,1,true,0,Math.PI);geo.rotateZ(Math.PI/2);
 [[.8,[0xb5532f,0x8a3a22],'#8a3a22']].forEach(([cx,cc,lc])=>{
