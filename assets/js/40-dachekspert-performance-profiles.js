@@ -17,7 +17,7 @@
  const saved=read();
  // Bezpieczny start: nigdy nie odtwarzaj wysokiego limitu 5–6× automatycznie,
  // bo może zabraknąć pamięci GPU zanim użytkownik zdąży wejść do ustawień.
- let rendererLimit=2;
+ let rendererLimit=Math.max(1,Math.min(6,Number(saved.rendererLimit)||1));
  let profile=saved.qualityProfile||((saved.quality===0)?'low':(saved.quality===1)?'medium':'high');
  if(!levels[profile])profile='medium';
  function apply(name){
@@ -32,10 +32,10 @@
   function resize(){
    try{
     if(typeof R==='undefined'||!R||!R.setPixelRatio)return;
-    const touch=('ontouchstart'in window)||navigator.maxTouchPoints>0;
-    const dpr=window.devicePixelRatio||1;
-    const effectiveLimit=Math.max(1,Math.min(6,Number(rendererLimit)||2));
-    R.setPixelRatio(Math.max(1,Math.min(effectiveLimit,dpr*p.scale)));
+    const effectiveLimit=Math.max(1,Math.min(6,Number(rendererLimit)||1));
+    // Ustawiamy rzeczywisty pixel ratio renderera. Wartość 1–6 nie jest
+    // mnożona przez profil jakości ani ograniczana przez DPR monitora.
+    R.setPixelRatio(effectiveLimit);
     R.setSize(window.innerWidth,window.innerHeight,false);
     if(typeof cam!=='undefined'&&cam){cam.aspect=window.innerWidth/Math.max(1,window.innerHeight);cam.updateProjectionMatrix()}
    }catch(e){console.warn('DX render scale:',e)}
@@ -45,6 +45,7 @@
   window.__dxResizeTimer=setTimeout(resize,120);
   const out=$('dxQualityDescription');if(out)out.textContent=p.label;
   const limitOut=$('dxRendererLimitValue');if(limitOut)limitOut.textContent=rendererLimit+'×';
+  const limitSelect=$('dxRendererLimit');if(limitSelect&&limitSelect.value!==String(rendererLimit))limitSelect.value=String(rendererLimit);
  }
  window.setDXQualityProfile=apply;
  function build(){
