@@ -9,7 +9,7 @@ const DACH_PATCH_MAT=(()=>{
 const $=id=>document.getElementById(id),rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1));
 const touch='ontouchstart' in window||navigator.maxTouchPoints>0;
 const __set0=(()=>{try{return JSON.parse(localStorage.getItem('dachSet'))||{}}catch(e){return{}}})();
-const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,300),R=new THREE.WebGLRenderer({antialias:__set0.quality==0?false:!touch,powerPreference:'high-performance'});
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,300),R=new THREE.WebGLRenderer({antialias:__set0.antialias==='off'?false:!touch,powerPreference:'high-performance'});
 R.setPixelRatio(Math.min(devicePixelRatio,touch?1.5:2));R.setSize(innerWidth,innerHeight);document.body.prepend(R.domElement);
 scene.background=new THREE.Color(0x6fabe8);scene.fog=new THREE.Fog(0xa9cdf0,60,160);
 scene.add(cam);const hemi=new THREE.HemisphereLight(0xffffff,0x667788,.95);scene.add(hemi);const dl=new THREE.DirectionalLight(0xffffff,.55);dl.position.set(20,40,15);scene.add(dl);
@@ -17,7 +17,7 @@ scene.add(cam);const hemi=new THREE.HemisphereLight(0xffffff,0x667788,.95);scene
 const SETKEY='dachSet';
 function getSet(){try{return JSON.parse(localStorage.getItem(SETKEY))||{}}catch(e){return{}}}
 function saveSet(){try{localStorage.setItem(SETKEY,JSON.stringify(window.__SET))}catch(e){}}
-window.__SET=Object.assign({shadow:0,quality:(touch?1:2),view:0,platform:'auto',shadowQuality:1,fog:1,exposure:100,lighting:0,windowMode:'windowed',resolution:'native',hdMode:0},getSet());
+window.__SET=Object.assign({shadow:0,quality:(touch?1:2),view:0,platform:'auto',shadowQuality:1,fog:1,exposure:100,lighting:0,windowMode:'windowed',resolution:'native',hdMode:0,textureQuality:2,ao:1,reflectionQuality:2,antialias:'on',bloom:1},getSet());
 function applyHDTextures(root){
  try{
   const maxAniso=R.capabilities.getMaxAnisotropy();
@@ -56,6 +56,37 @@ window.setShadowQuality=v=>{window.__SET.shadowQuality=+v;applyShadows();saveSet
 window.setFog=v=>{window.__SET.fog=v?1:0;applyVisualEffects();saveSet()};
 window.setExposure=v=>{window.__SET.exposure=+v;applyVisualEffects();$('exposureLabel').textContent=v+'%';saveSet()};
 window.setLighting=v=>{window.__SET.lighting=+v;applyVisualEffects();saveSet()};
+window.setTextureQuality=v=>{
+ window.__SET.textureQuality=Math.max(0,Math.min(3,+v||0));
+ const aniso=[1,2,4,Math.max(4,R.capabilities.getMaxAnisotropy())][window.__SET.textureQuality];
+ scene.traverse(o=>{if(!o.isMesh||!o.material)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{['map','normalMap','roughnessMap','metalnessMap','aoMap','emissiveMap','alphaMap','bumpMap'].forEach(k=>{const t=m[k];if(t&&t.isTexture){t.anisotropy=aniso;t.needsUpdate=true}})})});
+ saveSet();
+};
+window.setAmbientOcclusion=v=>{
+ window.__SET.ao=v?1:0;
+ // Używaj istniejących map AO modeli; nie wymuszaj kosztownego efektu ekranowego, którego ta wersja silnika nie ma.
+ scene.traverse(o=>{if(!o.isMesh||!o.material)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.aoMap)m.needsUpdate=true})});
+ saveSet();
+};
+window.setReflectionQuality=v=>{
+ window.__SET.reflectionQuality=Math.max(0,Math.min(3,+v||0));
+ const f=[0,.35,.7,1][window.__SET.reflectionQuality];
+ if(window.DE_REFLEX&&window.DE_REFLEX.setQuality)window.DE_REFLEX.setQuality(f);
+ else scene.traverse(o=>{if(o.isMesh&&o.material&&'envMapIntensity'in o.material){o.material.envMapIntensity=f;o.material.needsUpdate=true}});
+ saveSet();
+};
+window.setAntialiasQuality=v=>{
+ window.__SET.antialias=v;saveSet();
+ const note=$('dxAANote');if(note)note.textContent='Zmiana wygładzania wymaga ponownego uruchomienia gry.';
+ if(confirm('Wygładzanie krawędzi zmieni się po ponownym uruchomieniu gry. Uruchomić ponownie teraz?'))location.reload();
+};
+window.setBloomQuality=v=>{
+ window.__SET.bloom=Math.max(0,Math.min(2,+v||0));
+ // Lekka poświata materiałów świecących (lampy); bez ciężkiego pełnoekranowego post-processingu.
+ scene.traverse(o=>{if(!o.isMesh||!o.material)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.emissive){m.emissiveIntensity=[0,1.15,1.45][window.__SET.bloom];m.needsUpdate=true}})});
+ saveSet();
+};
+
 window.setResolution=v=>{window.__SET.resolution=v;applyQuality();saveSet()};
 window.setWindowMode=async v=>{
  window.__SET.windowMode=v;saveSet();
