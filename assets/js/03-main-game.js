@@ -486,14 +486,53 @@ else if(k=='kontrlaty')for(i=0;i<4;i++)for(j=0;j<3;j++)box(3,.1,.08,0xd9b87a,0,.
 else if(k=='rynna'){for(i=0;i<4;i++){const m=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,3,10,1,true,0,Math.PI),new THREE.MeshLambertMaterial({color:0xaab2b8,side:2}));m.rotation.z=Math.PI/2;m.position.set(0,.5,-.5+i*.35);g.add(m)}for(i=0;i<3;i++)cyl(.1,2.6,0x7b8389,0,.9,-.3+i*.3,g,0,Math.PI/2)}
 else if(k=='haki'){box(3,.3,1.2,0x6a5a3a,0,.3,0,g);for(i=0;i<10;i++){const m=new THREE.Mesh(new THREE.ConeGeometry(.12,.4,6),M(0x999b9d));m.position.set(-1.3+i*.29,.65,(i%2)*.4-.2);g.add(m)}}g.userData.items=g.children.slice(n0).filter(m=>m.isMesh)}
 function shelfItems(root){const a=[];root.traverse(o=>{if(o.userData.items)o.children.forEach(m=>{if(m.isMesh)a.push(m)})});return a}
-[['f7016',27.4,8,'#4a525a',1],['f8017',27.4,12,'#6b4a3f',1],['f9005',27.4,16,'#222',1],['papa',11.2,-2,'#444',0,1],['papa',11.2,-.4,'#444',0,0],['papa',11.2,1.2,'#444',0,0],['papa',11.2,2.8,'#444',0,0]].forEach(([k,x,z,c,r,lb])=>{
+/* Dwa regały na arkusze blachy obok magazynu – stalowa konstrukcja jak na zdjęciu referencyjnym. */
+(function(){
+  function sheetRack(k,x,z,sheetColor){
+    const g=new THREE.Group();
+    g.position.set(x,0,z);
+    g.rotation.y=Math.PI/2;
+    scene.add(g);
+    const steel=0x747d84, dark=0x505960, items=[];
+    /* podstawa i cztery mocne słupy */
+    box(3.55,.14,1.52,0x555d63,0,.12,0,g);
+    [-1.7,1.7].forEach(px=>[-.68,.68].forEach(pz=>{
+      box(.10,2.55,.10,steel,px,1.42,pz,g);
+      box(.13,.12,.13,dark,px,.24,pz,g);
+      box(.13,.12,.13,dark,px,2.67,pz,g);
+    }));
+    /* poprzeczki i półki na czterech wysokościach */
+    const levels=[.38,1.08,1.78,2.43];
+    levels.forEach((y,i)=>{
+      box(3.42,.09,.09,dark,0,y,-.68,g);
+      box(3.42,.09,.09,dark,0,y,.68,g);
+      box(.09,.09,1.36,steel,-1.62,y,0,g);
+      box(.09,.09,1.36,steel,1.62,y,0,g);
+      if(i<3){
+        const sheet=box(3.12,.075,1.20,sheetColor,0,y+.105,0,g);
+        items.push(sheet);
+        /* cienkie krawędzie pakietu arkuszy */
+        for(let n=1;n<4;n++){
+          const edge=box(3.10,.018,1.18,i%2?0x9aa2a7:0x858e94,0,y+.105+n*.018,0,g);
+          items.push(edge);
+        }
+      }
+    });
+    /* górne zabezpieczenie regału */
+    box(3.48,.08,.08,steel,0,2.68,-.68,g);
+    box(3.48,.08,.08,steel,0,2.68,.68,g);
+    Z.push({k,x,z,r:3.8,kind:'shelf',items});
+  }
+  sheetRack('f7016',27.4,8,0x555e66);
+  sheetRack('f8017',27.4,12,0x765044);
+})();
+[['papa',11.2,-2,'#444',0,1],['papa',11.2,-.4,'#444',0,0],['papa',11.2,1.2,'#444',0,0],['papa',11.2,2.8,'#444',0,0]].forEach(([k,x,z,c,r,lb])=>{
 const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=r?Math.PI/2:0;scene.add(g);
 if(k=='papa'){/* rolki papy stoja pionowo na paletach przy scianie hali */
 [-1.2,0,1.2].forEach((px,pi)=>{box(1.1,.04,1.0,0x8a6a48,px,.19,0,g);box(1.1,.04,1.0,0x7a5c3e,px,.03,0,g);[-.4,0,.4].forEach(d=>box(1.1,.1,.12,0x6e5238,px,.1,d,g));
 for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){if(pi==1&&j==1&&i>=0)continue;cyl(.16,.95,0x222222,px+i*.34,.69,j*.34,g);cyl(.15,.02,0x555a5e,px+i*.34,1.17,j*.34,g)}});
 if(lb!==0)label(N[k],c,.62,x,2.5,z);Z.push({k,x,z,r:3.8,kind:'shelf',items:[...g.children].filter(m=>m.isMesh&&m.geometry.type=='CylinderGeometry'&&m.geometry.parameters.height>.5)});return}
-if(k!='budmat'){box(3.6,.3,1.6,0x4a4f55,0,.15,0,g);[[-1.7,-.7],[1.7,-.7],[-1.7,.7],[1.7,.7]].forEach(([a,b])=>box(.12,2.4,.12,0x4a4f55,a,1.2,b,g));box(3.6,.1,1.6,0x4a4f55,0,2.4,0,g)}goods(k,g);
-if(k!='budmat')label(N[k],c,.62,x,3.3,z);Z.push({k,x,z,r:3.8,kind:'shelf',items:g.userData.items||[]})});
+});
 /* lacie i kontrlaty lezace po dlugosci (deski wzdluz osi z, koncami w strone bramy) w stosach na paletach: 2 rzedy – kontrlaty bliżej wozka, za nimi (bliżej bramy) lacie; w kazdym rzedzie 2 stosy obok siebie */
 (function(){const CX=-1,LZ=[-.65,.65];
 [['kontrlaty',18.95,0xd9b87a,.08,.1,.12,9,14],['kontrlaty',22.35,0xd9b87a,.08,.1,.12,9,14],['laty',26.2,0xc89b5e,.12,.13,.15,7,12]].forEach(([k,CZ,c,bh,bw,sp,cols,rows])=>{
