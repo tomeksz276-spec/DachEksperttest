@@ -2815,8 +2815,19 @@ setPlayerChar(playerChar);
   };
   const oldFinish=window.finishNewGame;
   window.finishNewGame=function(){
-    rebuildAppearance();
-    if(oldFinish)oldFinish();
+    /* Wygląd postaci nie może blokować rozpoczęcia gry, jeśli model personalizacji
+       nie jest jeszcze gotowy albo wystąpi błąd podczas przebudowy. */
+    try{if(typeof rebuildAppearance==='function')rebuildAppearance();}catch(err){console.warn('[DachEkspert] Pominięto odświeżenie wyglądu:',err);}
+    if(typeof oldFinish==='function')return oldFinish();
+    /* Awaryjny start – zachowuje wybraną postać, nawet gdy wcześniejszy handler nie istnieje. */
+    try{
+      const byId=id=>document.getElementById(id);
+      ['customMenu','driverMenu','mainMenu','setMenu'].forEach(id=>{const el=byId(id);if(el)el.style.display='none';});
+      gameStarted=true;document.body.classList.add('started');
+      if(typeof menuInGame==='function')menuInGame(true);
+      if(typeof setPlayerChar==='function')setPlayerChar(playerChar);
+      if(typeof toast==='function')toast('Gra rozpoczęta. Powodzenia!');
+    }catch(err){console.error('[DachEkspert] Nie udało się uruchomić gry:',err);}
   };
   // Build selected character immediately, so the first game session also uses the chosen look.
   if(typeof playerChar!=='undefined')window.setPlayerChar(playerChar);
