@@ -15,7 +15,9 @@
   ultra:{label:'Ultra – najwyższa jakość',scale:1.0,shadow:1,shadowQuality:2,view:0}
  };
  const saved=read();
- let rendererLimit=Math.max(1,Math.min(6,Number(saved.rendererLimit)||2));
+ // Bezpieczny start: nigdy nie odtwarzaj wysokiego limitu 5–6× automatycznie,
+ // bo może zabraknąć pamięci GPU zanim użytkownik zdąży wejść do ustawień.
+ let rendererLimit=2;
  let profile=saved.qualityProfile||((saved.quality===0)?'low':(saved.quality===1)?'medium':'high');
  if(!levels[profile])profile='medium';
  function apply(name){
